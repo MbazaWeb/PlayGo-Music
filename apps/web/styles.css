@@ -52,3 +52,18 @@ nav a .icon{color:var(--pg-muted)}nav a.active .icon{color:var(--pg-accent)}
 .home-tile strong{font-size:14px}
 @media(max-width:740px){main{min-width:0}.home-tile{flex-basis:132px}.home-head h1{font-size:28px}nav a .icon{width:20px;height:20px}.shell{padding-bottom:210px}.player{bottom:calc(80px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.home-tile{transition:none}}
+/* Batch A: SVG transport icons with state classes (play/pause, mute, repeat one). */
+.controls .icon,.extras .icon{width:20px;height:20px}
+.controls .play{display:grid;place-items:center;padding:0}
+.controls .play .icon{width:20px;height:20px}
+.controls .play .i-pause{display:none}
+.controls .play.is-playing .i-play{display:none}
+.controls .play.is-playing .i-pause{display:inline}
+.extras .i-mute{display:none}
+.extras button.is-muted .i-vol{display:none}
+.extras button.is-muted .i-mute{display:inline}
+#repeat,#np-repeat{position:relative}
+.repeat-badge{display:none;position:absolute;right:5px;top:4px;font-size:9px;font-weight:800;line-height:1;color:currentColor}
+#repeat.repeat-one .repeat-badge,#np-repeat.repeat-one .repeat-badge{display:block}
+.extras a{display:inline-flex;align-items:center;justify-content:center;color:inherit}
+@media(prefers-reduced-motion:reduce){.controls .play{transition:none}}
