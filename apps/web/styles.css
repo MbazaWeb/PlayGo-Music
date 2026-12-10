@@ -100,3 +100,9 @@ nav a .icon{color:var(--pg-muted)}nav a.active .icon{color:var(--pg-accent)}
 @media(max-width:740px){.tone-grid{grid-template-columns:1fr}}
 #audio-dialog .tone-grid label{display:grid;gap:4px;margin-top:0}
 #audio-dialog .tone-grid output{margin-left:0}
+
+/* Batch A: processing controls in Audio Studio. */
+.audio-process label{display:grid;gap:4px;font-size:13px;color:#c9d2db;margin-top:8px}
+.audio-process label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+.audio-process output{color:#26d9a0}
+#loudness-status{font-size:12px;min-height:1.2em;margin:8px 0 4px}
