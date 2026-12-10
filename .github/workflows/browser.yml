@@ -1,0 +1,38 @@
+name: Browser regression
+on:
+  pull_request:
+  push:
+    branches: [main, feature/foundation-engineering]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+      - name: Install locked dependencies
+        run: |
+          test -f package-lock.json || { echo "::error::Commit the locally verified Playwright dependency and package-lock.json"; exit 1; }
+          npm ci
+          npm ls @playwright/test --depth=0
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run desktop and mobile regression
+        run: npx --no-install playwright test
+      - name: Preserve browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-regression-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
