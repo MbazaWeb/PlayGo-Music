@@ -5,6 +5,7 @@ node_modules/
 .next/
 coverage/
 .vercel/
+dist/
 
 playwright-report/
 test-results/
