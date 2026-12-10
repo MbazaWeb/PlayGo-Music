@@ -83,3 +83,8 @@ nav a .icon{color:var(--pg-muted)}nav a.active .icon{color:var(--pg-accent)}
  .np-track-panel .np-actions{justify-content:center;flex-wrap:wrap}
  .lyrics-panel{margin-top:6px}
 }
+
+/* Batch A: SVG icons inside track-list row buttons. */
+.track button .icon{width:18px;height:18px}
+.track button .icon.fill{fill:currentColor;stroke:none}
+.track button{display:inline-flex;align-items:center;justify-content:center}
