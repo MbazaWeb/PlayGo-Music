@@ -16,3 +16,6 @@ export function groupTracks(tracks,field){const groups=new Map();for(const t of 
 export function recentTrack(ids,id){return [id,...ids.filter(x=>x!==id)].slice(0,50)}
 export function parseLrc(input){const lines=[];for(const line of String(input).slice(0,100000).split(/\r?\n/)){const stamps=[...line.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];const words=line.replace(/\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/g,'').trim();for(const m of stamps){if(Number(m[2])>=60)continue;lines.push({time:Number(m[1])*60+Number(m[2])+Number('0.'+(m[3]||'0')),text:words})}}return lines.sort((a,b)=>a.time-b.time)}
 export function lyricIndex(lines,time){let i=-1;for(let j=0;j<lines.length&&lines[j].time<=time;j++)i=j;return i}
+
+ // Plain lyrics have no vocal timestamps. Allocate approximate reading time by word count.
+export function estimateLyrics(input,duration){if(!Number.isFinite(duration)||duration<=0)return [];const lines=String(input||'').slice(0,100000).split(/\r?\n/).map(s=>s.replace(/\*\*/g,'').trim()).filter(s=>s&&!/^\[[^\]]+\]$/.test(s)).slice(0,2000);const weights=lines.map(s=>Math.max(2,s.split(/\s+/).length));const total=weights.reduce((a,b)=>a+b,0);let cursor=0;return lines.map((text,i)=>{const time=duration*cursor/total;cursor+=weights[i];return {text,time}})}
