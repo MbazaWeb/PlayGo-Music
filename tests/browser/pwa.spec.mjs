@@ -22,10 +22,10 @@ test('service worker controls the page and the shell works offline',async({page,
   await page.evaluate(()=>navigator.serviceWorker.ready);
   await page.reload();
   await expect.poll(()=>page.evaluate(()=>navigator.serviceWorker.controller!==null)).toBe(true);
-  await expect(page.locator('#add')).toBeEnabled();
+  await expect(page.locator('#library-add')).toBeEnabled();
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#add')).toBeVisible();
+  await expect(page.locator('#home')).toBeVisible();
   await expect(page.locator('#notice')).toContainText('You are offline');
   await context.setOffline(false);
   await expect(page.locator('#notice')).toHaveText('Back online.');

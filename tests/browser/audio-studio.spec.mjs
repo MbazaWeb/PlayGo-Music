@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 function wav(name,hz=440){const rate=8000,n=rate*30,b=Buffer.alloc(44+n*2);b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(Math.round(Math.sin(2*Math.PI*hz*i/rate)*9000),44+2*i);return {name,mimeType:'audio/wav',buffer:b}}
 let errors;
-test.beforeEach(async({page})=>{errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/apps/web/');await expect(page.locator('#add')).toBeEnabled();});
+test.beforeEach(async({page})=>{errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/apps/web/');await expect(page.locator('#library-add')).toBeEnabled();});
 test.afterEach(()=>expect(errors).toEqual([]));
 async function playAndEnable(page){await page.locator('#files').setInputFiles([wav('Studio tone.wav')]);await expect(page.locator('#library-local .track')).toHaveCount(1);await page.locator('#library-local').getByRole('button',{name:'Play Studio tone',exact:true}).click();await expect.poll(()=>page.locator('#audio').evaluate(a=>a.currentTime)).toBeGreaterThan(.1);await page.locator('#audio-tools').click();await page.locator('#audio-enable').click();await expect(page.locator('#audio-status')).toContainText('connected');}
 test('save, rename and delete custom presets',async({page})=>{
