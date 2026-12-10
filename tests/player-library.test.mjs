@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {normalizeCollections,toggleFavorite,addPlaylist,togglePlaylistTrack,forgetTrack} from '../packages/player/library.mjs';
-test('normalize removes stale and duplicate references',()=>assert.deepEqual(normalizeCollections({favorites:['a','a','b'],playlists:[{id:'p',name:' Mix ',trackIds:['a','b']}]},['a']),{favorites:['a'],playlists:[{id:'p',name:'Mix',trackIds:['a']}]}));
+test('normalize removes stale and duplicate references',()=>assert.deepEqual(normalizeCollections({favorites:['a','a','b'],playlists:[{id:'p',name:' Mix ',trackIds:['a','b']}]},['a']),{favorites:['a'],playlists:[{id:'p',name:'Mix',trackIds:['a']}],recent:[]}));
 test('favorite toggles without mutating input',()=>{const c={favorites:[],playlists:[]};const d=toggleFavorite(c,'a');assert.deepEqual(c.favorites,[]);assert.deepEqual(toggleFavorite(d,'a').favorites,[])});
 test('playlist creation and membership',()=>{let c=addPlaylist({favorites:[],playlists:[]},'p',' Mix ');c=togglePlaylistTrack(c,'p','a');assert.deepEqual(c.playlists[0].trackIds,['a']);assert.deepEqual(togglePlaylistTrack(c,'p','a').playlists[0].trackIds,[])});
-test('removing a track cleans collections',()=>assert.deepEqual(forgetTrack({favorites:['a'],playlists:[{id:'p',name:'Mix',trackIds:['a','b']}]},'a'),{favorites:[],playlists:[{id:'p',name:'Mix',trackIds:['b']}]}));
+test('removing a track cleans collections',()=>assert.deepEqual(forgetTrack({favorites:['a'],playlists:[{id:'p',name:'Mix',trackIds:['a','b']}]},'a'),{favorites:[],playlists:[{id:'p',name:'Mix',trackIds:['b']}],recent:[]}));
 test('invalid playlist rejected',()=>assert.throws(()=>addPlaylist({favorites:[],playlists:[]},'p',' ')));
