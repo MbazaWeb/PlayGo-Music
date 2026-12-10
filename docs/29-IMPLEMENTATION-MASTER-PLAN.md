@@ -1,6 +1,6 @@
 # Implementation master plan v1 draft
 ## Governance
-Docs 01–34 form initial baseline; doc14 requirements, doc15 physical contract, doc21 API and doc25 acceptance govern implementation. Resolve conflicts by recorded decision and update affected docs, not silent assumptions. Confirmed: PlayGo Music, AI-first catalogue, no generation, free listening/creator uploads, advertising-funded monetization, authorized external distribution, unified account/backend. Proposed: advertiser path, 55% or other split, eligibility thresholds, stack, branding, launch markets. Open: legal, partner, payment/ad providers, budgets. Public repo, no secrets.
+Docs 01–56 form initial baseline; doc14 requirements, doc15 physical contract, doc21 API and doc25 acceptance govern implementation. Resolve conflicts by recorded decision and update affected docs, not silent assumptions. Confirmed: PlayGo Music, AI-first catalogue, no generation, free listening/creator uploads, advertising-funded monetization, authorized external distribution, unified account/backend. Proposed: advertiser path, 55% or other split, eligibility thresholds, stack, branding, launch markets. Open: legal, partner, payment/ad providers, budgets. Public repo, no secrets.
 ## Sequenced delivery
 | Stage | Deliverables | Exit gate |
 |---|---|---|
@@ -22,3 +22,7 @@ Working real end-to-end path, permissions, error/retry states, tested migrations
 
 ## Commercial vertical slices
 During stage 0 validate marketing positioning, rights-cleared creator recruitment and advertiser discovery. During stages 3–4 deliver consented attribution, public landing pages and aggregate growth reports. During stage 5 implement CRM/order-to-campaign workflow and sponsored promotions with budget, disclosure and fraud controls. Apply docs 30–34 readiness gates before public marketing, paid campaigns, royalty activation or external distribution. Sales and marketing must not bypass financial or rights controls.
+
+
+## Media engineering and AI partner gates
+Apply docs 35–36 for authorized AI partner licenses, import and three-party settlement; no free-tier commercialization without express permission. Stage 0 includes real-device playback and secure media gateway spikes (37–40). Stages 1–3 implement storage lifecycle, queues and player/media contracts (37–41,48,55). Stage 4 implements verification, fraud, rights matching, search and analytics (42–44,47,49). Stages 5–7 integrate payment and partner contracts (35–36,45). Notifications, localization and support are staged vertical slices (46,52,54). Stage 8 requires measured load, restore and monitoring, store compliance and developer quality gates (50–51,53,56). All commercial rights, money and store gates remain pending until verified. Documentation is not proof of execution.
