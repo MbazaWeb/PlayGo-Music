@@ -1,6 +1,6 @@
 # Implementation master plan v1 draft
 ## Governance
-Docs 01–29 form initial baseline; doc14 requirements, doc15 physical contract, doc21 API and doc25 acceptance govern implementation. Resolve conflicts by recorded decision and update affected docs, not silent assumptions. Confirmed: PlayGo Music, AI-first catalogue, no generation, free listening/creator uploads, advertising-funded monetization, authorized external distribution, unified account/backend. Proposed: advertiser path, 55% or other split, eligibility thresholds, stack, branding, launch markets. Open: legal, partner, payment/ad providers, budgets. Public repo, no secrets.
+Docs 01–34 form initial baseline; doc14 requirements, doc15 physical contract, doc21 API and doc25 acceptance govern implementation. Resolve conflicts by recorded decision and update affected docs, not silent assumptions. Confirmed: PlayGo Music, AI-first catalogue, no generation, free listening/creator uploads, advertising-funded monetization, authorized external distribution, unified account/backend. Proposed: advertiser path, 55% or other split, eligibility thresholds, stack, branding, launch markets. Open: legal, partner, payment/ad providers, budgets. Public repo, no secrets.
 ## Sequenced delivery
 | Stage | Deliverables | Exit gate |
 |---|---|---|
@@ -19,3 +19,6 @@ Each ticket links requirement, migration/API/UI/tests, acceptance and dependency
 Free catalogue pilot may launch after rights, privacy, moderation, storage and listener gates with clear non-monetized status. Activate creator ad royalties only after collected receipts, approved terms and ledger/payout gates. External distribution later only after commercial agreements. Do not imply guaranteed earnings. Monitor retained listeners, catalogue quality, cost per listening hour, ad fill and net CPM, fraud, settlement and support. Stop expansion if contribution margin or rights risk unacceptable. No estimates of delivery dates until team and budget known.
 ## Definition of done
 Working real end-to-end path, permissions, error/retry states, tested migrations, exact CI evidence, accessible responsive UI, monitoring/runbook, documented decision, deployment/rollback and acceptance sign-off. Documentation baseline complete in coverage, not proof of implementation. Physical SQL, executable OpenAPI, Figma and live provider integration are implementation artifacts still pending.
+
+## Commercial vertical slices
+During stage 0 validate marketing positioning, rights-cleared creator recruitment and advertiser discovery. During stages 3–4 deliver consented attribution, public landing pages and aggregate growth reports. During stage 5 implement CRM/order-to-campaign workflow and sponsored promotions with budget, disclosure and fraud controls. Apply docs 30–34 readiness gates before public marketing, paid campaigns, royalty activation or external distribution. Sales and marketing must not bypass financial or rights controls.
