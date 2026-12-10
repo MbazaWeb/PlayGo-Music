@@ -1,0 +1,37 @@
+name: Local Supabase database checks
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/database.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned CLI
+        run: |
+          npm install --prefix "$RUNNER_TEMP/playgo-cli" --no-save --no-audit --no-fund supabase@2.113.0
+          echo "$RUNNER_TEMP/playgo-cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Generate local migration
+        run: |
+          supabase --version
+          supabase migration new --help
+          node supabase/scripts/prepare-migrations.mjs
+      - name: Start isolated database and apply migrations
+        run: |
+          supabase start
+          supabase db reset --local
+      - name: Database tests
+        run: supabase test db
+      - name: Lint
+        run: supabase db lint --local
+      - name: Stop local stack
+        if: always()
+        run: supabase stop
