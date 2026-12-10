@@ -1,0 +1,17 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select plan(12);
+select has_table('public','profiles');
+select has_table('playgo_private','ledger_entries');
+select ok(not has_table_privilege('authenticated','playgo_private.ledger_entries','INSERT'),'client cannot credit ledger');
+select ok(not has_table_privilege('anon','playgo_private.assets','SELECT'),'guest cannot read media keys');
+select ok(not has_table_privilege('authenticated','playgo_private.user_roles','INSERT'),'no self-assigned roles');
+select ok(not has_column_privilege('authenticated','public.artists','status','UPDATE'),'cannot activate artist');
+select ok(not has_table_privilege('authenticated','public.tracks','UPDATE'),'cannot publish track');
+select ok(not has_function_privilege('anon','public.create_artist(text,text,text)','EXECUTE'),'guest cannot onboard artist');
+select ok(not has_function_privilege('authenticated','playgo_private.post_journal(text,text,jsonb,uuid)','EXECUTE'),'client cannot post journal');
+select ok(not has_table_privilege('service_role','playgo_private.ledger_entries','INSERT'),'backend must use journal function');
+select ok(not exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='playgo_private' and c.relkind in ('r','p') and not c.relrowsecurity),'private tables have RLS');
+select is((select count(*) from playgo_private.stores where enabled),0::bigint,'stores disabled by default');
+select * from finish();rollback;
