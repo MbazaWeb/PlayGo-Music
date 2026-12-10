@@ -1,0 +1,2 @@
+# Architecture proposal
+Unified Next.js/TypeScript application, PostgreSQL/Supabase Auth and RLS, private object storage, CDN delivery and isolated FFmpeg encoding jobs. Providers are provisional. Modules: identity, catalogue, playback, event ingestion, moderation, ads, distribution, accounting and payouts. Use signed upload URLs, validated audio, idempotent workers and server-authorized playback sessions. Separate raw playback events from eligible streams and immutable financial entries. Never expose service credentials in client code. No implementation yet.
