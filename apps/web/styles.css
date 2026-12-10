@@ -67,3 +67,19 @@ nav a .icon{color:var(--pg-muted)}nav a.active .icon{color:var(--pg-accent)}
 #repeat.repeat-one .repeat-badge,#np-repeat.repeat-one .repeat-badge{display:block}
 .extras a{display:inline-flex;align-items:center;justify-content:center;color:inherit}
 @media(prefers-reduced-motion:reduce){.controls .play{transition:none}}
+
+/* Batch A: Now Playing icons and a phone layout with full-width artwork. */
+#now-dialog .np-head .icon,.np-actions .icon,#lyrics-expand .icon{width:18px;height:18px}
+.np-actions button{display:inline-flex;align-items:center;gap:6px}
+#np-favorite{display:inline-flex;align-items:center;justify-content:center;min-width:40px}
+#np-favorite .heart{fill:none}
+#np-favorite.is-on{color:#26d9a0}
+#np-favorite.is-on .heart{fill:currentColor}
+#lyrics-expand{display:inline-flex;align-items:center;justify-content:center;min-width:40px}
+@media(max-width:740px){
+ .np-track-panel{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+ #now-dialog .np-art{width:min(64vw,300px);margin:6px auto 8px}
+ #np-title,#np-artist{text-align:center}
+ .np-track-panel .np-actions{justify-content:center;flex-wrap:wrap}
+ .lyrics-panel{margin-top:6px}
+}
