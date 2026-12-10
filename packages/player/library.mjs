@@ -12,3 +12,7 @@ export function toggleFavorite(c,id){return {...c,favorites:c.favorites.includes
 export function addPlaylist(c,id,name){name=String(name).trim();if(!name||name.length>80||c.playlists.some(p=>p.id===id))throw Error('Invalid playlist');return {...c,playlists:[...c.playlists,{id,name,trackIds:[]}]}}
 export function togglePlaylistTrack(c,playlistId,trackId){return {...c,playlists:c.playlists.map(p=>p.id!==playlistId?p:{...p,trackIds:p.trackIds.includes(trackId)?p.trackIds.filter(x=>x!==trackId):[...p.trackIds,trackId]})}}
 export function forgetTrack(c,id){return {...c,recent:(c.recent||[]).filter(x=>x!==id),favorites:c.favorites.filter(x=>x!==id),playlists:c.playlists.map(p=>({...p,trackIds:p.trackIds.filter(x=>x!==id)}))}}
+
+export function getTrack(db,id){return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readonly'),r=tx.objectStore('tracks').get(id);tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Read failed'))})}
+export async function saveVerifiedTrack(db,track){await saveTrack(db,track);const stored=await getTrack(db,track.id);if(!(stored?.file instanceof Blob)||stored.file.size!==track.file.size)throw Error('Audio persistence verification failed');return stored}
+export function patchTrack(db,id,patch){return write(db,['tracks'],tx=>{const store=tx.objectStore('tracks'),r=store.get(id);r.onsuccess=()=>{if(r.result)store.put({...r.result,...patch,id})}})}
