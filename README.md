@@ -42,5 +42,8 @@ Documentation baseline v1 draft. No application code, deployed infrastructure, a
 - [33 PROMOTIONS AND GROWTH](docs/33-PROMOTIONS-AND-GROWTH.md)
 - [34 REVENUE AND LAUNCH OPERATIONS](docs/34-REVENUE-AND-LAUNCH-OPERATIONS.md)
 
+- [35 AI Partner Network](docs/35-AI-PARTNER-NETWORK.md)
+- [36 AI Partner Integration and Settlement](docs/36-AI-PARTNER-INTEGRATION-AND-SETTLEMENT.md)
+
 ## Start here
 Read the business definition, decision register, software requirements and implementation master plan. Resolve open decisions before implementation. Database SQL migrations, executable API contracts, design files and passing tests remain implementation deliverables. No placeholder functionality or fabricated metrics, payments or provider statuses.
