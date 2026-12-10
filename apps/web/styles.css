@@ -88,3 +88,15 @@ nav a .icon{color:var(--pg-muted)}nav a.active .icon{color:var(--pg-accent)}
 .track button .icon{width:18px;height:18px}
 .track button .icon.fill{fill:currentColor;stroke:none}
 .track button{display:inline-flex;align-items:center;justify-content:center}
+
+/* Batch A: Audio Studio presets, response curve and tone controls. */
+#eq-preset{min-width:170px}
+.preset-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.preset-actions button{min-height:34px;padding:6px 10px;font-size:12px}
+.preset-form{display:grid;gap:6px;margin:8px 0;padding:10px;border:1px solid #2f3945;border-radius:10px;background:#101318}.preset-form[hidden]{display:none}.preset-form input{padding:8px;background:#191e26;color:#fff;border:1px solid #43505a;border-radius:8px}.preset-form-actions{display:flex;gap:6px}.preset-form-actions button{min-height:34px;padding:6px 10px;font-size:12px}
+#preset-error{color:#f4b96d;font-size:12px;margin:0;min-height:1em}
+#eq-curve{display:block;width:100%;height:auto;aspect-ratio:520/150;background:#101318;border-radius:10px;margin:8px 0}
+.tone-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:12px}.tone-grid label{display:grid;gap:4px;font-size:12px;color:#c9d2db}.tone-grid output{color:#26d9a0}
+#audio-dialog .np-head .icon{width:18px;height:18px}
+@media(max-width:740px){.tone-grid{grid-template-columns:1fr}}
+#audio-dialog .tone-grid label{display:grid;gap:4px;margin-top:0}
+#audio-dialog .tone-grid output{margin-left:0}
