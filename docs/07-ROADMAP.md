@@ -1,0 +1,2 @@
+# Roadmap
+0. Approve BRD, SRS, architecture, data model, API contracts and acceptance tests. 1. Identity and catalogue foundation. 2. Listener playback and discovery. 3. Creator uploads, processing and moderation. 4. Admin controls and verified stream analytics. 5. Ads, partner eligibility, accounting and payouts. 6. Authorized external distribution. 7. Security, accessibility, load testing and production release. Every phase requires working end-to-end workflows, automated tests and documented evidence; no placeholder pages count as complete.
