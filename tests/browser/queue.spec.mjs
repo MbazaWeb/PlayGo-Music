@@ -22,3 +22,4 @@ test('queue page reorders, removes and protects the playing track',async({page})
   await expect(page.locator('#queue-list .track.active .queue-play')).toHaveAttribute('aria-label','Play Queue tone A');
   await expect.poll(()=>page.locator('#audio').evaluate(a=>a.paused)).toBe(false);
 });
+

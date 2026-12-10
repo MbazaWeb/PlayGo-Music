@@ -114,3 +114,7 @@ nav a .icon{color:var(--pg-muted)}nav a.active .icon{color:var(--pg-accent)}
 .queue-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .queue-action{min-height:36px;padding:6px 10px;font-size:13px}
 .queue-action:disabled{opacity:.4;cursor:not-allowed}
+
+/* Batch C: playlist track order. */
+.playlist-action{min-height:36px;padding:6px 10px;font-size:13px}
+.playlist-action:disabled{opacity:.4;cursor:not-allowed}
