@@ -1,0 +1,2 @@
+# Distribution network
+Target external DSPs include Spotify, Apple Music and Boomplay; none are confirmed integrations. Prefer authorized B2B distribution partner before pursuing direct delivery. Track ISRC, UPC, ownership, contributors, territories, AI disclosure, rights evidence and per-store policy. Statuses: draft, review, approved, submitted, accepted, rejected, live, takedown pending, removed. Ingest external statements separately, reconcile cash receipts and handle corrections. Never display a release as delivered without provider confirmation.
