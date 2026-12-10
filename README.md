@@ -36,5 +36,11 @@ Documentation baseline v1 draft. No application code, deployed infrastructure, a
 - [28 LEGAL COMPLIANCE](docs/28-LEGAL-COMPLIANCE.md)
 - [29 IMPLEMENTATION MASTER PLAN](docs/29-IMPLEMENTATION-MASTER-PLAN.md)
 
+- [30 LAUNCH DECISIONS](docs/30-LAUNCH-DECISIONS.md)
+- [31 MARKETING STRATEGY](docs/31-MARKETING-STRATEGY.md)
+- [32 SALES AND PARTNERSHIPS](docs/32-SALES-AND-PARTNERSHIPS.md)
+- [33 PROMOTIONS AND GROWTH](docs/33-PROMOTIONS-AND-GROWTH.md)
+- [34 REVENUE AND LAUNCH OPERATIONS](docs/34-REVENUE-AND-LAUNCH-OPERATIONS.md)
+
 ## Start here
 Read the business definition, decision register, software requirements and implementation master plan. Resolve open decisions before implementation. Database SQL migrations, executable API contracts, design files and passing tests remain implementation deliverables. No placeholder functionality or fabricated metrics, payments or provider statuses.
