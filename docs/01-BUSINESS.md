@@ -1,0 +1,2 @@
+# Business requirements
+PlayGo Music is an AI-first streaming and digital distribution network. Listeners and creators use the core service free; advertising funds internal royalties. No music generation, editing or voice cloning tools. External distribution requires authorized partners and store-specific eligibility. No subscription at launch. Success metrics: retained listeners, valid listening hours, catalogue quality, collected ad revenue, fraud rate and settled creator payouts.
