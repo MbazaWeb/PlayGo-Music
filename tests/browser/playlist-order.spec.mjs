@@ -19,6 +19,9 @@ test('playlist tracks can be moved up and down',async({page})=>{
   }
   await page.evaluate(()=>{location.hash='playlists'});
   await page.locator('#playlist-grid .playlist-tile').first().click();
+  await expect(page.locator('#playlist-grid')).toBeHidden();
+  await expect(page.getByRole('button',{name:'Move Order tone A up in playlist'})).toHaveCount(0);
+  await page.locator('#playlist-organise').click();
   const titles=()=>page.locator('#playlist-detail-tracks .track strong').allTextContents();
   await expect.poll(titles).toEqual(['Order tone A','Order tone B']);
   await expect(page.getByRole('button',{name:'Move Order tone A up in playlist'})).toBeDisabled();
