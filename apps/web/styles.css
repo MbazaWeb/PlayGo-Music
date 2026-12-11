@@ -130,3 +130,20 @@ nav a .icon{color:var(--pg-muted)}nav a.active .icon{color:var(--pg-accent)}
 .scan-row small{color:#9aa6b2}
 #install-app{min-height:36px;font-size:13px}
 .offline-banner{margin:0 0 12px;padding:8px 12px;border-radius:8px;background:#2a2210;color:#f5d27a;font-size:13px}
+
+/* Batch G: mobile responsiveness. Touch targets of at least 44px, readable labels, and no zoom on focus in iPhone Safari.
+   Selectors are explicit so the round transport buttons keep their fixed size. */
+@media (max-width:740px){
+  small,.tag,nav a{font-size:12px}
+  .tag{padding:6px 10px}
+  select,.home-head button,.section-title button,.vault-card button,.np-actions button,.lyric-toolbar button,.preset-actions button,.preset-form-actions button,.audio-eq #audio-enable,#install-app,#lyrics-add,#library-add,#new-playlist,#clear-queue,.queue-action,.playlist-action,.playlist-link,#home a,.section-title a,.home-head a{min-height:44px}
+  #home a,.section-title a,.playlist-link{display:inline-flex;align-items:center;padding:0 8px}
+  input,select,textarea{font-size:16px}
+  select{padding:8px 10px}
+  .track button,.queue-action,.playlist-action{min-width:44px;min-height:44px}
+  .queue-action,.playlist-action{padding:8px 12px}
+  .np-actions button,#add-dialog button,#scan-dialog .np-actions button{flex:1 1 140px}
+  .scan-row{padding:12px 8px}
+  .scan-row input{width:22px;height:22px}
+}
+@media (max-width:740px){.controls .play{width:44px;height:44px;min-height:44px}}
