@@ -15,14 +15,14 @@ test('homepage shows playlists, artists and albums from local data only',async({
  await expect(page.locator('#library')).toBeVisible();
  await expect(page.locator('#library-group')).toHaveValue('album');
 });
-test('homepage recently added lists newest import first',async({page})=>{
+test('homepage leaves recently added in the library',async({page})=>{
  await page.locator('#files').setInputFiles([wav('First import.wav'),wav('Second import.wav',660)]);
  await expect(page.locator('#library-local .track')).toHaveCount(2);
  await page.locator('[data-nav=home]').click();
- await expect(page.locator('#home-local .track').first().locator('strong')).toHaveText('Second import');
+ await expect(page.locator('#home').getByRole('heading',{name:'Recently added'})).toHaveCount(0);
  await page.reload();
  await expect(page.locator('#library-add')).toBeEnabled();
- await expect(page.locator('#home-local .track').first().locator('strong')).toHaveText('Second import');
+ await expect(page.locator('#home').getByRole('heading',{name:'Recently added'})).toHaveCount(0);
 });
 test('no horizontal overflow on narrow phones with collections',async({page})=>{
  await page.setViewportSize({width:320,height:640});
@@ -44,9 +44,9 @@ test('desktop homepage screenshot with local collections',async({page})=>{
 
 test('home playback shortcuts reuse the library, favourites and queue',async({page})=>{
   const shuffle=page.locator('#home-shuffle');
-  const favourites=page.locator('#home-play-favourites');
+  const favourites=page.getByRole('link',{name:'Favourites',exact:true});
   await expect(shuffle).toBeDisabled();
-  await expect(favourites).toBeDisabled();
+  await expect(favourites).toBeVisible();
   await page.locator('#files').setInputFiles([wav('Glass tone.wav')]);
   await expect(page.locator('#library')).toBeVisible();
   await page.locator('[data-nav=home]').click();
@@ -61,6 +61,8 @@ test('home playback shortcuts reuse the library, favourites and queue',async({pa
   await expect(favourites).toBeEnabled();
   await expect(page.locator('#dock-favourite')).toHaveAttribute('aria-pressed','true');
   await favourites.click();
+  await expect(page.locator('#favourite-songs .track strong')).toHaveText('Glass tone');
+  await page.locator('[data-nav=home]').click();
   await page.locator('.home-shortcuts a[href="#queue"]').click();
   await expect(page.locator('#queue-count')).toHaveText('1 track in queue');
 });
