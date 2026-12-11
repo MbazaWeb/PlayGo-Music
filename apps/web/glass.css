@@ -276,3 +276,58 @@ nav a.active, .top-actions a, .desktop-search {
 @media (max-height: 580px) and (orientation: landscape) {
   #now-dialog .np-art { width: min(18dvh, 120px); }
 }
+
+@media (max-width: 740px) {
+  .shell { min-height: 100dvh; background: var(--pg-surface); }
+  main { min-width: 0; }
+  .home-shortcuts > :is(button,a) {
+    position: relative;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-height: 60px;
+  }
+  .home-shortcuts .shortcut-count {
+    position: absolute;
+    inset: 3px 4px auto auto;
+    font-size: .62rem;
+  }
+  .music-shelf, .hstrip { scroll-snap-type: x proximity; }
+  .music-shelf .track, .hstrip .home-tile { scroll-snap-align: start; }
+  .music-shelf .description strong, .hstrip .home-tile strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  #playlist-grid { grid-template-columns: minmax(0,1fr); }
+  .playlist-tile {
+    grid-template-columns: 56px minmax(0,1fr);
+    align-items: end;
+    column-gap: 12px;
+    row-gap: 2px;
+  }
+  .playlist-tile .cover { grid-row: span 2; width: 56px; }
+  .playlist-tile small { align-self: start; }
+  .echo-panel { padding: 16px 12px; }
+  .echo-panel p { margin-block: 10px; }
+  #echo .echo-button { width: 80px; height: 80px; margin: 16px auto; }
+  #now-dialog .np-layout { flex: 1 0 auto; }
+  #now-dialog:not(.lyrics-focus) .np-track-panel {
+    display: grid;
+    grid-template-columns: clamp(58px,20vw,90px) minmax(0,1fr);
+    gap: 6px 12px;
+    align-items: center;
+  }
+  #now-dialog .np-track-panel > * { grid-column: 1 / -1; }
+  #now-dialog .np-track-panel > .np-art { grid-column: 1; width: 100%; margin: 0; }
+  #now-dialog .np-track-panel > .np-song-heading { grid-column: 2; margin: 0; }
+  #now-dialog #np-title { font-size: clamp(17px,5vw,22px); }
+  #now-dialog .np-secondary { flex: 1; }
+  #now-dialog #lyrics-text { max-height: 37dvh; }
+  #now-dialog.lyrics-focus #lyrics-text { max-height: 66dvh; }
+}
+
