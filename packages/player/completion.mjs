@@ -1,0 +1,3 @@
+// Do not treat a truncated decode or stale media event as a completed song.
+export function durationMismatch(expected,actual){return Number.isFinite(expected)&&expected>5&&Number.isFinite(actual)&&actual>0&&expected-actual>Math.max(2,expected*.05)}
+export function completionDecision({ended,currentTime,duration,expectedDuration,ready=true,requested=true,error=false}={}){if(!ready||!requested||!ended||error)return 'ignore';if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(currentTime)||currentTime<0)return 'recover';if(durationMismatch(expectedDuration,duration))return 'recover';if(currentTime<duration-Math.min(.75,duration*.1))return 'recover';return 'advance'}
