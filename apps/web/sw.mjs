@@ -1,6 +1,6 @@
 // Offline app shell for PlayGo Music. Only the app's own files are cached; media and catalogue
 // requests are never cached, and local music already lives in IndexedDB on this device.
-const CACHE='playgo-shell-v6';
+const CACHE='playgo-shell-v7';
 const SHELL=[
   './','./index.html','./styles.css','./aurora.css','./app.mjs','./config.mjs','./manifest.webmanifest',
   './icons/icon-192.png','./icons/icon-512.png',
