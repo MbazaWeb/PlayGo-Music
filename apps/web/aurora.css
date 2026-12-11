@@ -40,3 +40,47 @@ main{max-width:none;background:#faf7ffba;border:1px solid #ffffffc0;border-radiu
 @media(min-width:1000px) and (max-width:1199px){.desktop-home-grid{grid-template-columns:minmax(0,1fr)}.desktop-home-side{border-left:0;padding-left:0;border-top:1px solid #dcd1ed;padding-top:15px}.desktop-focus{display:none}.player .extras input{display:none}}
 @media(min-width:1801px){.player{left:calc((100vw - 1800px)/2 + var(--workspace-pad) + var(--workspace-left) + var(--workspace-gap));right:calc((100vw - 1800px)/2 + var(--workspace-pad))}}
 @media(max-width:740px){.track-insights{padding:3px 0}.insight-grid>div{padding:5px 2px;gap:5px}.insight-grid strong{font-size:13px}}
+
+/* Accessible appearance: opaque surfaces, restrained accent, no bright ambient wash.
+   Dark is the default; dim is a softer low-luminance alternative. */
+:root,:root[data-theme="dark"]{color-scheme:dark;--pg-bg:#15131e;--pg-surface:#211e2b;--pg-surface-2:#2b2738;--pg-line:#3c374b;--pg-accent:#c0a7ff;--pg-text:#eeeaf5;--pg-muted:#b5aec4;--theme-accent-bg:#583b9d;--theme-accent-text:#fff;--theme-hover:#322c42;--theme-focus:#d4c3ff;--theme-warn:#f2c18b;--theme-saved:#9dd5b9;--theme-shadow:#0003}
+:root[data-theme="dim"]{color-scheme:dark;--pg-bg:#282534;--pg-surface:#322e40;--pg-surface-2:#3c374c;--pg-line:#524b65;--pg-accent:#d0baff;--pg-text:#f0ebf8;--pg-muted:#c5bdd4;--theme-accent-bg:#6245a7;--theme-accent-text:#fff;--theme-hover:#49415b;--theme-focus:#e1cfff;--theme-warn:#f2c18b;--theme-saved:#a6dfc4;--theme-shadow:#0002}
+:root[data-theme="light"]{color-scheme:light;--pg-bg:#d9d5e3;--pg-surface:#e5e1eb;--pg-surface-2:#d3cddd;--pg-line:#bbb3ca;--pg-accent:#51309b;--pg-text:#252032;--pg-muted:#544b64;--theme-accent-bg:#57359b;--theme-accent-text:#fff;--theme-hover:#cec5e0;--theme-focus:#57359b;--theme-warn:#82430e;--theme-saved:#235b41;--theme-shadow:#32244813}
+html,body{background:var(--pg-bg);color:var(--pg-text)}
+body{background:var(--pg-bg)}
+.sidebar,main,.player,dialog,.settings-group,.vault-card,.playlist-tile,.playlist-card{background:var(--pg-surface);color:var(--pg-text);border-color:var(--pg-line);box-shadow:none;backdrop-filter:none}
+.brand,.mobile-brand,.desktop-breadcrumb strong,.home-tile strong,.track .description strong,.now strong,.playlist-tile strong{color:var(--pg-text)}
+small,.muted,.home-tile small,.track .description small,.now small,.progress,.desktop-breadcrumb,.settings-label,.setting-button span,.tag{color:var(--pg-muted)}
+.brand .accent,.mobile-brand em,.accent,.section-title a,#home a:not(.primary),.vault-card a,.desktop-panel-heading a,.track button,.queue-action,.playlist-action,nav a.active,nav a.active .icon{color:var(--pg-accent)}
+nav a,nav a .icon,.player .controls button,.player .extras,.player .controls #next{color:var(--pg-muted)}
+nav a.active,.track.active,.top-actions a.active{background:var(--pg-surface-2);border-color:var(--pg-line)}
+.primary,.player .controls .play,.controls .play,.player .controls #play{background:var(--theme-accent-bg);color:var(--theme-accent-text);box-shadow:none}
+.secondary,.top-actions a,.top-actions button,.setting-line select,.library-toolbar select,#library-group,#library-sort,input[type=search],#playlist-name,#audio-dialog select,.preset-form input{background:var(--pg-surface-2);color:var(--pg-text);border-color:var(--pg-line)}
+.desktop-search{background:var(--pg-surface-2);border-color:var(--pg-line);color:var(--pg-muted)}
+.desktop-search input{background:transparent;border:0;color:var(--pg-text)}
+input::placeholder{color:var(--pg-muted);opacity:1}
+.track,.empty,.audio-layout section,.eq-band,.preset-form{background:var(--pg-surface-2);color:var(--pg-text);border-color:var(--pg-line)}
+.track:hover,.home-tile:hover,.desktop-recent .track:hover,#desktop-popular .track:hover,.controls button:not(.play):hover,.extras button:hover{background:var(--theme-hover)}
+.track .storage-warning,.storage-warning{color:var(--theme-warn)}.track .storage-saved,.storage-saved{color:var(--theme-saved)}
+.desktop-recent,.desktop-home-side,.desktop-focus,.setting-line,.setting-button,.picker-row,.scan-row,.tag{border-color:var(--pg-line)}
+.desktop-recent .track,#desktop-popular .track,.home-tile,.music-shelf .track{background:transparent}
+.music-shelf .track button{background:var(--pg-surface);color:var(--pg-accent)}
+.resume-card,.music-onboarding{background:linear-gradient(115deg,#302443,#493465);color:#f2edf8;box-shadow:none;border:1px solid #65527c}
+.resume-card::before{display:none}.resume-info small,.resume-info p,.music-onboarding .muted{color:#e1d4f2}
+.resume-info .primary,.music-onboarding .primary{background:#c5b1ec;color:#2c1c48}
+.cover,.np-art{background:linear-gradient(145deg,#53436e,#74649b);color:#eee8fa}
+.mark,.aurora-logo{background:#6544b1;box-shadow:none}
+.echo-button{background:#684ba4;box-shadow:0 0 0 10px #8f72cb20,0 0 0 20px #8f72cb10;color:#fff}
+.audio-layout label:not(.eq-band),.audio-process label,.tone-grid label{color:var(--pg-muted)}
+.eq-band output,.tone-grid output,.audio-process output,#speed-value,.controls button[aria-pressed=true]{color:var(--pg-accent)}
+input[type=range],.player .progress input,.setting-line input[type=checkbox],.picker-row input{accent-color:var(--pg-accent)}
+dialog{color-scheme:inherit}dialog::backdrop{background:#080610b8;backdrop-filter:none}
+#now-dialog,.motion-enabled.audio-playing #now-dialog{background:linear-gradient(145deg,#211c31,#15131e);box-shadow:none;border-color:#40374f}
+#now-dialog .lyrics-panel,.np-upnext{background:#272237;border-color:#40374f}
+#now-dialog #lyrics-text .current-lyric{color:#f0eaf9;text-shadow:none}
+#now-dialog .np-controls .play{background:#6544b1;border-color:#9d81d4;box-shadow:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--theme-focus);outline-offset:3px}
+#notice{background:#352945;color:#f1eaf7}
+.offline-banner{background:var(--pg-surface-2);color:var(--theme-warn)}
+@media(min-width:1000px){body{background:var(--pg-bg)}.sidebar,main,.player{background:var(--pg-surface);border-color:var(--pg-line);box-shadow:none;backdrop-filter:none}}
+@media(max-width:740px){.sidebar,.player{background:var(--pg-surface);border-color:var(--pg-line);box-shadow:none}.player .controls .play{background:var(--theme-accent-bg);color:var(--theme-accent-text)}nav a.active{background:transparent;color:var(--pg-accent)}}
