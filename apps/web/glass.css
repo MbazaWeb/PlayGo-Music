@@ -214,3 +214,65 @@ nav a.active, .top-actions a, .desktop-search {
 }
 #np-playback-status { margin: 4px 0; }
 #np-playback-status:empty { display: none; }
+
+@media (max-width: 740px) {
+  .library-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+  }
+
+  .library-controls #library-search {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .library-controls .library-icon-button {
+    width: 100%;
+  }
+
+  #now-dialog {
+    box-sizing: border-box;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+    overscroll-behavior: contain;
+  }
+
+  #now-dialog .np-head {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    border-radius: 14px;
+    background: #211d35f7;
+    padding-inline: 8px;
+  }
+
+  #now-dialog #np-close,
+  #now-dialog #lyrics-add,
+  #now-dialog .lyric-toolbar button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  #now-dialog .np-song-heading,
+  #now-dialog .np-secondary,
+  #now-dialog .np-panel {
+    min-width: 0;
+  }
+
+  #now-dialog .np-song-heading > div { min-width: 0; }
+  #now-dialog #np-title { overflow-wrap: anywhere; }
+  #now-dialog .np-art { width: min(57vw, 23dvh, 230px); }
+  #now-dialog .lyrics-panel { max-height: none; }
+  #now-dialog #lyrics-text {
+    max-height: clamp(100px, 25dvh, 230px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+
+  #now-dialog.lyrics-focus #lyrics-text { max-height: 60dvh; }
+}
+
+@media (max-height: 580px) and (orientation: landscape) {
+  #now-dialog .np-art { width: min(18dvh, 120px); }
+}

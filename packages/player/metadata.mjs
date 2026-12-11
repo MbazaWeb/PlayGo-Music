@@ -14,8 +14,32 @@ export function parseId3(bytes){const out={};if(!(bytes instanceof Uint8Array)||
 export async function readMetadata(file){const fallback={title:file.name.replace(/\.[^.]+$/,''),artist:'Unknown artist',album:'Unknown album',genre:'Unknown genre'};try{const head=new Uint8Array(await file.slice(0,10).arrayBuffer());const n=sync(head,6);if(n<0||n>LIMIT||ascii(head.subarray(0,3))!=='ID3')return fallback;return {...fallback,...parseId3(new Uint8Array(await file.slice(0,10+n).arrayBuffer()))}}catch{return fallback}}
 export function groupTracks(tracks,field){const groups=new Map();for(const t of tracks){const key=t[field]||'Unknown '+field;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t)}return [...groups].sort((a,b)=>a[0].localeCompare(b[0]));}
 export function recentTrack(ids,id){return [id,...ids.filter(x=>x!==id)].slice(0,50)}
-export function parseLrc(input){const lines=[];for(const line of String(input).slice(0,100000).split(/\r?\n/)){const stamps=[...line.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];const words=line.replace(/\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/g,'').trim();for(const m of stamps){if(Number(m[2])>=60)continue;lines.push({time:Number(m[1])*60+Number(m[2])+Number('0.'+(m[3]||'0')),text:words})}}return lines.sort((a,b)=>a.time-b.time)}
-export function lyricIndex(lines,time){let i=-1;for(let j=0;j<lines.length&&lines[j].time<=time;j++)i=j;return i}
+export function parseLrc(input){
+  const source=String(input??'').slice(0,100000);
+  const offset=Number(source.match(/^\s*\[offset:\s*([+-]?\d{1,7})\s*\]/im)?.[1]||0);
+  const lines=[];
+  for(const line of source.split(/\r?\n/)){
+    const stamps=/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+    const text=line.replace(stamps,'').replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g,'').replace(/\*\*/g,'').trim();
+    for(const stamp of line.matchAll(stamps)){
+      const seconds=Number(stamp[2]);
+      if(seconds>=60)continue;
+      const milliseconds=(Number(stamp[1])*60+seconds)*1000+Number((stamp[3]||'').padEnd(3,'0'));
+      lines.push({time:Math.max(0,milliseconds-offset)/1000,text});
+    }
+  }
+  return lines.sort((a,b)=>a.time-b.time);
+}
+
+export function lyricIndex(lines,time){
+  let start=0,end=lines.length;
+  while(start<end){
+    const middle=Math.floor((start+end)/2);
+    if(lines[middle].time<=time)start=middle+1;
+    else end=middle;
+  }
+  return start-1;
+}
 
  // Plain lyrics have no vocal timestamps. Allocate approximate reading time by word count.
 export function estimateLyrics(input,duration){if(!Number.isFinite(duration)||duration<=0)return [];const lines=String(input||'').slice(0,100000).split(/\r?\n/).map(s=>s.replace(/\*\*/g,'').trim()).filter(s=>s&&!/^\[[^\]]+\]$/.test(s)).slice(0,2000);const weights=lines.map(s=>Math.max(2,s.split(/\s+/).length));const total=weights.reduce((a,b)=>a+b,0);let cursor=0;return lines.map((text,i)=>{const time=duration*cursor/total;cursor+=weights[i];return {text,time}})}
