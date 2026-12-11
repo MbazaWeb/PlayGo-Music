@@ -84,3 +84,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .offline-banner{background:var(--pg-surface-2);color:var(--theme-warn)}
 @media(min-width:1000px){body{background:var(--pg-bg)}.sidebar,main,.player{background:var(--pg-surface);border-color:var(--pg-line);box-shadow:none;backdrop-filter:none}}
 @media(max-width:740px){.sidebar,.player{background:var(--pg-surface);border-color:var(--pg-line);box-shadow:none}.player .controls .play{background:var(--theme-accent-bg);color:var(--theme-accent-text)}nav a.active{background:transparent;color:var(--pg-accent)}}
+
+#echo-result{max-width:460px;margin:20px auto;padding:18px;border:1px solid currentColor;border-radius:16px;text-align:left}#echo-result[hidden]{display:none}#echo-result h2{overflow-wrap:anywhere}#echo-history{font-size:.85rem;max-height:240px;overflow:auto}#echo .echo-button.listening{animation:echo-listen 1.6s ease-in-out infinite}@keyframes echo-listen{50%{transform:scale(1.06);box-shadow:0 0 0 16px #9272df22}}@media(prefers-reduced-motion:reduce){#echo .echo-button.listening{animation:none}}
