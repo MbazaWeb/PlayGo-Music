@@ -196,6 +196,10 @@ $('pref-speed').onchange=()=>{$('audio-speed').value=$('pref-speed').value;$('au
 $('settings-audio').onclick=openAudioTools;
 $('quick-add').onclick=$('home-import').onclick=()=>$('library-add').click();
 $('vault-retry').onclick=async()=>{if(libraryBusy)return;libraryBusy=true;setLibraryBusy();let count=0;try{if(!db)db=await openLibrary();for(const t of local.filter(t=>!savedIds.has(t.id))){try{await saveVerifiedTrack(db,t);savedIds.add(t.id);count++}catch{}}vaultError=local.some(t=>!savedIds.has(t.id))?'Some files remain session only. Keep originals.':'';renderLocal();await refreshStorage();notice(count+' songs saved. '+(vaultError||''))}catch{notice('Storage is unavailable. Keep original files.')}finally{libraryBusy=false;setLibraryBusy()}};
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+let themePreference='dark';try{const saved=localStorage.getItem('playgo-theme-v1');if(['dark','dim','light','system'].includes(saved))themePreference=saved}catch{}
+function applyTheme(){const theme=themePreference==='system'?(systemTheme.matches?'dark':'dim'):themePreference;document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#15131e':theme==='dim'?'#282534':'#d9d5e3';$('pref-theme').value=themePreference}
+$('pref-theme').onchange=()=>{themePreference=$('pref-theme').value;try{localStorage.setItem('playgo-theme-v1',themePreference)}catch{notice('Theme preference is session only.')}applyTheme()};systemTheme.addEventListener?.('change',()=>{if(themePreference==='system')applyTheme()});applyTheme();
 localAudio.preservesPitch=true;remoteAudio.preservesPitch=true;renderEq();syncTone();syncProcessing();persistAudio();renderLocal();renderQueue();syncControls();navigate();progress();restoreLibrary();
 // Offline: the shell and local library keep working; catalogue requests are the only thing that fails.
 function syncOffline(){$('offline-banner').hidden=navigator.onLine;$('settings-offline').textContent=navigator.onLine?'Online · local music available offline after app is cached':'Offline · local music only'}
