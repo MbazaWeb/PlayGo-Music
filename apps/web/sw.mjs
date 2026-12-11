@@ -1,8 +1,8 @@
 // Offline app shell for PlayGo Music. Only the app's own files are cached; media and catalogue
 // requests are never cached, and local music already lives in IndexedDB on this device.
-const CACHE='playgo-shell-v1';
+const CACHE='playgo-shell-v2';
 const SHELL=[
-  './','./index.html','./styles.css','./app.mjs','./config.mjs','./manifest.webmanifest',
+  './','./index.html','./styles.css','./aurora.css','./app.mjs','./config.mjs','./manifest.webmanifest',
   './icons/icon-192.png','./icons/icon-512.png',
   '../../packages/player/audio-engine.mjs','../../packages/player/library.mjs','../../packages/player/metadata.mjs',
   '../../packages/player/queue.mjs','../../packages/player/vault.mjs','../../packages/player/sort.mjs','../../packages/player/scanner.mjs',
@@ -15,7 +15,7 @@ self.addEventListener('install',event=>{
 });
 
 self.addEventListener('activate',event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('playgo-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 
 // Network first so a connected user always gets the latest shell; the cached copy is used only when offline.
