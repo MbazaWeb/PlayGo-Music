@@ -242,7 +242,7 @@ $('add-folder').onclick=()=>{$('add-dialog').close();$('folder-input').click()};
 $('add-cancel').onclick=()=>$('add-dialog').close();
 $('scan-cancel').onclick=()=>$('scan-dialog').close();
 $('scan-dialog').addEventListener('cancel',event=>{
-  if(libraryBusy)event.preventDefault();
+  if($('scan-cancel').hidden)event.preventDefault();
 });
 $('folder-input').onchange=async()=>{
   const files=Array.from($('folder-input').files);
@@ -259,10 +259,11 @@ $('folder-input').onchange=async()=>{
   try{
     // Let the dialog paint before enumerating and hashing audio.
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const radarVisible=new Promise(resolve=>setTimeout(resolve,900));
     const candidates=audioCandidates(files).map(candidate=>candidate.file);
-    const result=await importFiles(candidates,{onProgress:(index,total)=>{
+    const [result]=await Promise.all([importFiles(candidates,{onProgress:(index,total)=>{
       $('scan-status').textContent='Checking song '+index+' of '+total+'…';
-    }});
+    }}),radarVisible]);
     const heading=candidates.length?'Scan complete':'No music found';
     $('scan-heading').textContent=heading;
     $('scan-status').textContent=result?importSummary(result):'Another import is in progress.';
