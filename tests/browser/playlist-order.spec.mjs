@@ -12,8 +12,9 @@ test('playlist tracks can be moved up and down',async({page})=>{
   await page.locator('#playlist-name').fill('Ordered mix');
   await page.locator('#playlist-form').getByRole('button',{name:'Create'}).click();
   for(const name of ['Order tone A','Order tone B']){
-    await page.getByRole('button',{name:'Add '+name+' to playlist'}).click();
+    await page.locator('#library-local').getByRole('button',{name:'Options for '+name,exact:true}).click();
     await page.locator('#collection-choices').getByRole('button',{name:'Add to Ordered mix'}).click();
+    await expect(page.locator('#collection-choices').getByRole('button',{name:'Remove from Ordered mix',exact:true})).toBeVisible();
     await page.locator('#collection-close').click();
   }
   await page.evaluate(()=>{location.hash='playlists'});
