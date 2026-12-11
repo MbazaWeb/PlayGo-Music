@@ -1,7 +1,7 @@
 import {readMetadata} from './metadata.mjs';
 
 // Audio files chosen from a folder or file picker. The picker is the user's approval; nothing is read until they choose.
-export const AUDIO_NAME=/\.(mp3|wav|flac|ogg|m4a|aac)$/i;
+export const AUDIO_NAME=/\.(mp3|mp2|wav|wave|flac|ogg|oga|opus|m4a|mp4|aac|alac|aiff|aif|caf|wma|amr|ape|wv|webm|mka)$/i;
 export const MAX_SCAN_FILE_BYTES=250*1024*1024;
 
 export function audioCandidates(files){

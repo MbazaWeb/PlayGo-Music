@@ -1,11 +1,11 @@
 // Offline app shell for PlayGo Music. Only the app's own files are cached; media and catalogue
 // requests are never cached, and local music already lives in IndexedDB on this device.
-const CACHE='playgo-shell-v4';
+const CACHE='playgo-shell-v12';
 const SHELL=[
   './','./index.html','./styles.css','./aurora.css','./app.mjs','./config.mjs','./manifest.webmanifest',
   './icons/icon-192.png','./icons/icon-512.png',
   '../../packages/player/audio-engine.mjs','../../packages/player/library.mjs','../../packages/player/metadata.mjs',
-  '../../packages/player/queue.mjs','../../packages/player/vault.mjs','../../packages/player/sort.mjs','../../packages/player/scanner.mjs',
+  '../../packages/player/queue.mjs','../../packages/player/vault.mjs','../../packages/player/sort.mjs','../../packages/player/scanner.mjs','../../packages/player/formats.mjs','../../packages/player/completion.mjs','../../packages/player/playback.mjs','../../packages/player/library-view.mjs','../../packages/player/track-edit.mjs','../../packages/player/search.mjs',
   '../../packages/audio-recognition/browser.mjs','../../packages/audio-recognition/fingerprint.mjs','../../packages/audio-recognition/local.mjs'
 ];
 const shellUrls=new Set(SHELL.map(path=>new URL(path,self.location).href));
