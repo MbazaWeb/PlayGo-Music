@@ -162,3 +162,31 @@ nav a.active, .top-actions a, .desktop-search {
   .sidebar, .player { background: var(--pg-surface); }
   #now-dialog::before { display: none; }
 }
+
+.library-controls .library-icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.library-icon-button .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.library-icon-button .library-icon-active,
+.library-icon-button[aria-pressed="true"] .library-icon-default {
+  display: none;
+}
+
+.library-icon-button[aria-pressed="true"] .library-icon-active {
+  display: inline;
+}
+
+.library-icon-button[aria-pressed="true"] {
+  border-color: var(--pg-accent);
+  color: var(--pg-accent);
+}
