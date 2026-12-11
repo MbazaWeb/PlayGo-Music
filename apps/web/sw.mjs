@@ -1,8 +1,8 @@
 // Offline app shell for PlayGo Music. Only the app's own files are cached; media and catalogue
 // requests are never cached, and local music already lives in IndexedDB on this device.
-const CACHE='playgo-shell-v14';
+const CACHE='playgo-shell-v15';
 const SHELL=[
-  './','./index.html','./styles.css','./aurora.css','./glass.css','./app.mjs','./config.mjs','./manifest.webmanifest',
+  './','./index.html','./styles.css','./aurora.css','./glass.css','./music-cloud.mjs','./app.mjs','./config.mjs','./manifest.webmanifest',
   './icons/icon-192.png','./icons/icon-512.png',
   '../../packages/player/audio-engine.mjs','../../packages/player/library.mjs','../../packages/player/metadata.mjs',
   '../../packages/player/queue.mjs','../../packages/player/vault.mjs','../../packages/player/sort.mjs','../../packages/player/scanner.mjs','../../packages/player/formats.mjs','../../packages/player/completion.mjs','../../packages/player/playback.mjs','../../packages/player/library-view.mjs','../../packages/player/track-edit.mjs','../../packages/player/search.mjs',

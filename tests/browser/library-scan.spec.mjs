@@ -26,19 +26,27 @@ test('add music opens the choice dialog from the library',async({page})=>{
   await expect(page.locator('#add-dialog')).toBeHidden();
 });
 
-test('folder scan lists the songs with their tags and adds the ticked ones',async({page})=>{
+test('folder scan adds nested songs automatically and skips duplicate bytes',async({page})=>{
   const dir=mkdtempSync(join(tmpdir(),'playgo-scan-'));
   const album=join(dir,'Album');mkdirSync(album);
   writeFileSync(join(album,'Zeta.wav'),wav('Zeta.wav').buffer);
   writeFileSync(join(album,'Alpha.wav'),wav('Alpha.wav',660).buffer);
+  const subfolder=join(album,'Copy');mkdirSync(subfolder);
+  writeFileSync(join(subfolder,'Renamed.wav'),wav('Zeta.wav').buffer);
   writeFileSync(join(album,'notes.txt'),'not audio');
   await page.locator('#folder-input').setInputFiles(album);
   await expect(page.locator('#scan-dialog')).toBeVisible();
-  await expect(page.locator('#scan-list .scan-row')).toHaveCount(2);
-  await expect(page.locator('#scan-status')).toContainText('2 songs found');
-  await page.locator('#scan-add').click();
+  await expect(page.locator('#scan-heading')).toHaveText('Scan complete');
+  await expect(page.locator('#scan-status')).toContainText('2 added, 1 duplicates');
+  await page.locator('#scan-cancel').click();
   await expect(page.locator('#library-local .track')).toHaveCount(2);
-  await expect.poll(()=>page.locator('#library-local .track strong').allTextContents()).toEqual(['Alpha','Zeta']);
+  const titles=await page.locator('#library-local .track strong').allTextContents();
+  expect(titles[0]).toBe('Alpha');
+  expect(['Renamed','Zeta']).toContain(titles[1]);
+  await page.locator('#folder-input').setInputFiles(album);
+  await expect(page.locator('#scan-status')).toContainText('0 added, 3 duplicates');
+  await page.locator('#scan-cancel').click();
+  await expect(page.locator('#library-local .track')).toHaveCount(2);
 });
 
 test('library sorts songs by song title and the queue follows the same order',async({page})=>{

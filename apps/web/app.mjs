@@ -9,16 +9,17 @@ import {sortTracks} from '../../packages/player/sort.mjs';
 import {filterTracks,recentlyAdded,mostPlayed,normalisePrefs,shuffled} from '../../packages/player/library-view.mjs';
 import {cleanMetadata,artworkProblem,toggleSelection} from '../../packages/player/track-edit.mjs';
 import {rankLocal,pushRecent,normaliseRecent,normaliseTerm} from '../../packages/player/search.mjs';
-import {audioCandidates,tagCandidates} from '../../packages/player/scanner.mjs';
+import {audioCandidates,MAX_SCAN_FILE_BYTES} from '../../packages/player/scanner.mjs';
 import {recordClip} from '../../packages/audio-recognition/browser.mjs';
 import {unifiedLookup} from '../../packages/audio-recognition/local.mjs';
 import {config} from './config.mjs';
+import {musicCloud} from './music-cloud.mjs';
 const libraryPrefs=normalisePrefs((()=>{try{return JSON.parse(localStorage.getItem('playgo-library-v2')||'null')}catch{return null}})());
 function saveLibraryPrefs(){try{localStorage.setItem('playgo-library-v2',JSON.stringify(libraryPrefs))}catch{notice('Library view is session only.')}}
 let rememberTimer=null,selectMode=false,selected=new Set(),menuItem=null,editItem=null,editArt=undefined,editPreviewUrl=null;
 const ICON={play:'<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>',add:'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',more:'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',playlist:'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 12h11M4 18h7M18 15v6M15 18h6"/></svg>',minus:'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>'};const $=id=>document.getElementById(id),localAudio=$('audio'),q=new Queue();let audio=localAudio;const remoteAudio=document.createElement('audio');remoteAudio.preload='metadata';document.body.append(remoteAudio);let local=[],objectURL=null,sourceEpoch=0,session=null,active=null,recognitionBusy=false,searchEpoch=0,searchTimer;
 let savedIds=new Set(),lastSavedAt=0,restoring=false,resumePending=null,vaultError='',lastResumeKey='',db=null,collections={favorites:[],playlists:[],recent:[]},collectionItem=null,libraryBusy=true,collectionBusy=false;
-let expectedDuration=0,completedEpoch=-1,metadataEpoch=-1,recovering=false,recoveryEpoch=-1,playRequested=false,preparedEpoch=-1,stallTimer=null;
+let expectedDuration=0,completedEpoch=-1,metadataEpoch=-1,recovering=false,recoveryEpoch=-1,playRequested=false,preparedEpoch=-1,stallTimer=null,remoteRetry=false,repairedAudio=null;
 let currentLoudGain=1,loudnessCache=new Map(),loudnessToken=0;
 const routes=['home','search','library','playlists','echo','queue','settings'];
 let noticeTimer=null;function notice(s){const el=$('notice');el.textContent=s;el.classList.add('visible');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.classList.remove('visible'),4500)}
@@ -41,43 +42,240 @@ function renderQueue(){renderUpNext();const root=$('queue-list');root.replaceChi
 function syncControls(){const has=!!q.current||!!active;$('play').disabled=!has;$('previous').disabled=!has;$('next').disabled=!has;$('echo-file').disabled=recognitionBusy||!active?.file;$('echo-mic').disabled=recognitionBusy||(!local.length&&!config.recognitionEndpoint)||!navigator.mediaDevices?.getUserMedia;$('clear-queue').disabled=!q.items.length;syncFull()}
 function stopSource(){sourceEpoch++;recovering=false;metadataEpoch=-1;clearTimeout(stallTimer);playRequested=false;audio.pause();audio.removeAttribute('src');audio.load();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}session=null}
 async function getSession(item){if(!config.apiBase)throw Error('Online streaming is not connected');const r=await fetch(config.apiBase+'/playback/sessions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({trackId:item.id,device:'web'}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Track unavailable');const data=(await r.json()).data;if(!data||typeof data.sessionId!=='string'||typeof data.mediaUrl!=='string')throw Error('Invalid playback response');const u=new URL(data.mediaUrl,location.href);if(u.protocol!=='https:'&&!(u.origin===location.origin&&location.hostname==='localhost'))throw Error('Insecure media URL');return {...data,mediaUrl:u.href}}
-async function loadCurrent({autoplay=true,position=0}={}){const item=q.current;if(!item)return;stopSource();const epoch=sourceEpoch;resumePending=null;active=item;expectedDuration=Number.isFinite(item.duration)?item.duration:0;audio=item.file?localAudio:remoteAudio;audio.volume=Number($('volume').value);audio.playbackRate=audioPrefs.speed;audio.muted=mutedPreference;$('track-title').textContent=item.title;$('track-artist').textContent=item.artist;notice('Loading '+item.title+'…');renderLocal();renderQueue();syncControls();try{if(item.file){const normalized=await readableAudio(item);if(epoch!==sourceEpoch)return;objectURL=URL.createObjectURL(normalized);preparedEpoch=epoch;if(position>0)resumePending={epoch,position};audio.src=objectURL;refreshLoudness(item);}else{const s=await getSession(item);if(epoch!==sourceEpoch)return;session=s;audio.src=s.mediaUrl;notice('Online preview: stream qualification is not connected.');}
- if(epoch!==sourceEpoch)return;if(!autoplay){metadata();notice('Ready to resume. Press Play.');return}saveResume(true);await requestPlayback(epoch);
+async function loadCurrent({autoplay=true,position=0,retry=false}={}){const item=q.current;if(!item)return;if(!retry)remoteRetry=false;stopSource();playbackNotice('Preparing audio…');const epoch=sourceEpoch;resumePending=null;active=item;expectedDuration=Number.isFinite(item.duration)?item.duration:0;audio=item.file?localAudio:remoteAudio;audio.volume=Number($('volume').value);audio.playbackRate=audioPrefs.speed;audio.muted=mutedPreference;$('track-title').textContent=item.title;$('track-artist').textContent=item.artist;notice('Loading '+item.title+'…');renderLocal();renderQueue();syncControls();try{if(item.file){const normalized=repairedAudio?.original===item.file?repairedAudio.blob:await readableAudio(item);if(epoch!==sourceEpoch)return;objectURL=URL.createObjectURL(normalized);preparedEpoch=epoch;if(position>0)resumePending={epoch,position};audio.src=objectURL;refreshLoudness(item);}else{const s=await getSession(item);if(epoch!==sourceEpoch)return;session=s;resumePending=position>0?{epoch,position}:null;audio.src=s.mediaUrl;notice('Online preview: stream qualification is not connected.');}
+ if(epoch!==sourceEpoch)return;if(!autoplay){metadata();playbackNotice('');notice('Ready to resume. Press Play.');return}saveResume(true);await requestPlayback(epoch);
  }catch(e){if(epoch===sourceEpoch){if(item.file&&e.name!=='NotAllowedError'&&e.name!=='StoredAudioUnavailable')await recoverAudio(epoch,e);else playbackFailed(e)}}if(epoch===sourceEpoch)metadata();}
 function metadata(){if(!('mediaSession' in navigator)||!active)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:active.title,artist:active.artist,album:active.album||''});}catch{}}
 function advance(automatic=false){if(q.next({automatic})){loadCurrent();return}audio.pause();saveResume(true);notice('End of queue.');}
 function previous(){if(audio.currentTime>3){audio.currentTime=0;return}if(q.previous())loadCurrent()}
 function playbackState(playing){$('play').classList.toggle('is-playing',playing);$('play').setAttribute('aria-label',playing?'Pause':'Play');syncFull()}
-function playbackFailed(e){playRequested=false;clearTimeout(stallTimer);audio.pause();playbackState(false);notice(e?.name==='NotAllowedError'?'Tap Play again to allow audio.':e?.message||'Unable to play audio.')}
-function watchProgress(epoch){clearTimeout(stallTimer);const start=audio.currentTime;stallTimer=setTimeout(()=>{if(epoch!==sourceEpoch||!playRequested||audio.paused||audio.ended)return;if(audio.currentTime>start+.05)return;if(document.hidden)return;if(active?.file)recoverAudio(epoch,Error('Playback stalled'));else playbackFailed(Error('Stream stalled. Tap Play to retry.'))},8000)}
-async function requestPlayback(epoch){if(epoch!==sourceEpoch)return;playRequested=true;const target=audio;try{const resume=target===localAudio&&engine.context?engine.activate():Promise.resolve();const playing=target.play();await Promise.all([resume,playing]);if(epoch===sourceEpoch)watchProgress(epoch)}catch(e){if(epoch!==sourceEpoch)return;if(e.name==='NotAllowedError'){playbackFailed(e);return}if(active?.file)await recoverAudio(epoch,e);else playbackFailed(e)}}
+function playbackNotice(message){$('np-playback-status').textContent=message;}
+function retryStream(message){
+  if(!remoteRetry&&playRequested&&q.current===active){
+    remoteRetry=true;
+    return loadCurrent({position:audio.currentTime,retry:true});
+  }
+  playbackFailed(Error(message));
+}
+function playbackFailed(e){playbackNotice(e?.name==='NotAllowedError'?'Tap Play again to allow audio.':e?.message||'Unable to play audio.');playRequested=false;clearTimeout(stallTimer);audio.pause();playbackState(false);notice(e?.name==='NotAllowedError'?'Tap Play again to allow audio.':e?.message||'Unable to play audio.')}
+function watchProgress(epoch){clearTimeout(stallTimer);const start=audio.currentTime;stallTimer=setTimeout(()=>{if(epoch!==sourceEpoch||!playRequested||audio.paused||audio.ended)return;if(audio.currentTime>start+.05)return;if(document.hidden)return;if(active?.file)recoverAudio(epoch,Error('Playback stalled'));else retryStream('Stream stalled. Tap Play to retry.')},8000)}
+async function requestPlayback(epoch){if(epoch!==sourceEpoch)return;playRequested=true;const target=audio,source=target.getAttribute('src');try{const resume=target===localAudio&&engine.context?engine.activate():Promise.resolve();const playing=target.play();await Promise.all([resume,playing]);if(epoch===sourceEpoch)watchProgress(epoch)}catch(e){if(epoch!==sourceEpoch||target.getAttribute('src')!==source||recovering)return;if(e.name==='NotAllowedError'){playbackFailed(e);return}if(active?.file)await recoverAudio(epoch,e);else retryStream('Could not resume this stream. Tap Play to retry.')}}
 async function readableAudio(item){let failure;for(const candidate of [item]){try{return await normalizeAudio(await durableFile(candidate.file),item.key?.split('|')[0]||item.title)}catch(e){failure=e}}if(db&&savedIds.has(item.id)){try{const fresh=await getTrack(db,item.id);const blob=await normalizeAudio(await durableFile(fresh?.file),item.key?.split('|')[0]||item.title);item.file=blob;return blob}catch(e){failure=e}}const e=Error('Stored audio is unreadable. Re-select the original song to repair this library entry without losing playlists.');e.name='StoredAudioUnavailable';e.cause=failure;throw e}
-async function recoverAudio(epoch,error){if(epoch!==sourceEpoch||!active?.file)return;if(recovering)return;if(recoveryEpoch===epoch){playbackFailed(Error('Audio ended early or could not be decoded. Original file retained. Tap Play to retry.'));return}recoveryEpoch=epoch;recovering=true;const item=active,position=resumePending?.position??audio.currentTime,shouldPlay=playRequested;clearTimeout(stallTimer);playRequested=false;audio.pause();playbackState(false);notice('Repairing audio compatibility…');try{const normalized=await readableAudio(item);const wav=await decodeToWav(normalized);if(epoch!==sourceEpoch)return;const old=objectURL;metadataEpoch=-1;objectURL=URL.createObjectURL(wav);resumePending=position>0?{epoch,position}:null;audio.src=objectURL;if(old)URL.revokeObjectURL(old);preparedEpoch=epoch;recovering=false;audio.load();if(shouldPlay){notice('Compatible audio ready. Tap Play if needed.');await requestPlayback(epoch)}else notice('Compatible audio ready. Tap Play.')}catch(e){if(epoch===sourceEpoch){recovering=false;playbackFailed(e.name==='StoredAudioUnavailable'?e:Error('Audio decoding failed. Original library entry retained. '+(e.message||'')))}}}
-function toggle(){if(!active||!audio.getAttribute('src')||audio.error){if(q.current)loadCurrent();return}if(audio.paused){requestPlayback(sourceEpoch)}else{playRequested=false;audio.pause()}}
+async function recoverAudio(epoch,error){if(epoch!==sourceEpoch||!active?.file)return;if(recovering)return;if(recoveryEpoch===epoch){playbackFailed(Error('Audio ended early or could not be decoded. Original file retained. Tap Play to retry.'));return}recoveryEpoch=epoch;recovering=true;const item=active,position=resumePending?.position??audio.currentTime,shouldPlay=playRequested;clearTimeout(stallTimer);playRequested=false;audio.pause();playbackState(false);notice('Repairing audio compatibility…');try{const normalized=await readableAudio(item);const original=item.file;const wav=await decodeToWav(normalized);if(epoch!==sourceEpoch)return;repairedAudio={original,blob:wav};const old=objectURL;metadataEpoch=-1;objectURL=URL.createObjectURL(wav);resumePending=position>0?{epoch,position}:null;audio.src=objectURL;if(old)URL.revokeObjectURL(old);preparedEpoch=epoch;recovering=false;audio.load();if(shouldPlay){notice('Compatible audio ready. Tap Play if needed.');await requestPlayback(epoch)}else{notice('Compatible audio ready. Tap Play.');playbackNotice('Compatible audio ready. Press Play.')}}catch(e){if(epoch===sourceEpoch){recovering=false;playbackFailed(e.name==='StoredAudioUnavailable'?e:Error('Audio decoding failed. Original library entry retained. '+(e.message||'')))}}}
+function toggle(){if(recovering)return;if(!active||!audio.getAttribute('src')||audio.error){if(q.current)loadCurrent();return}if(audio.paused){requestPlayback(sourceEpoch)}else{playRequested=false;audio.pause()}}
 $('play').onclick=toggle;$('next').onclick=()=>advance();$('previous').onclick=previous;$('shuffle').onclick=()=>{$('shuffle').setAttribute('aria-pressed',String(q.toggleShuffle()));syncFull();saveResume(true)};$('repeat').onclick=()=>{const r=q.cycleRepeat();$('repeat').setAttribute('aria-pressed',String(r!=='off'));$('repeat').setAttribute('aria-label','Repeat '+r);$('repeat').classList.toggle('repeat-one',r==='one');notice('Repeat '+r);syncFull();saveResume(true)};
-$('clear-queue').onclick=()=>{stopSource();q.clear();active=null;resumePending=null;clearResume();$('track-title').textContent='Nothing playing';$('track-artist').textContent='Select a track';renderQueue();renderLocal();syncControls();notice('Queue cleared.')};
+$('clear-queue').onclick=()=>{stopSource();q.clear();active=null;resumePending=null;playbackNotice('');clearResume();$('track-title').textContent='Nothing playing';$('track-artist').textContent='Select a track';renderQueue();renderLocal();syncControls();notice('Queue cleared.')};
 function onAudio(event,fn){for(const el of [localAudio,remoteAudio])el.addEventListener(event,e=>{if(el===audio)fn(e)})}
 onAudio('loadedmetadata',()=>{if(!audio.getAttribute('src')||!Number.isFinite(audio.duration)||audio.duration<=0)return;metadataEpoch=sourceEpoch;if(active?.file){if(durationMismatch(expectedDuration,audio.duration)){notice('Audio duration is shorter than expected. Checking compatibility…');return}active.duration=audio.duration;if(db&&savedIds.has(active.id))patchTrack(db,active.id,{duration:audio.duration}).catch(()=>{vaultError='Could not save track duration';renderVault()})}if(resumePending?.epoch===sourceEpoch){audio.currentTime=Math.min(resumePending.position,Math.max(0,audio.duration-.1));resumePending=null;saveResume(true)}});
-onAudio('ended',()=>{const epoch=sourceEpoch;if(completedEpoch===epoch||recovering)return;const decision=completionDecision({ended:audio.ended,currentTime:audio.currentTime,duration:audio.duration,expectedDuration,ready:metadataEpoch===epoch,requested:playRequested,error:!!audio.error});if(decision==='ignore')return;if(decision==='recover'){if(active?.file)recoverAudio(epoch,Error('Track ended before its expected duration'));else playbackFailed(Error('Stream ended prematurely. Tap Play to retry.'));return}completedEpoch=epoch;playRequested=false;clearTimeout(stallTimer);playbackState(false);advance(true)});
+onAudio('ended',()=>{const epoch=sourceEpoch;if(completedEpoch===epoch||recovering)return;const decision=completionDecision({ended:audio.ended,currentTime:audio.currentTime,duration:audio.duration,expectedDuration,ready:metadataEpoch===epoch,requested:playRequested,error:!!audio.error});if(decision==='ignore')return;if(decision==='recover'){if(active?.file)recoverAudio(epoch,Error('Track ended before its expected duration'));else retryStream('Stream ended prematurely. Tap Play to retry.');return}completedEpoch=epoch;playRequested=false;clearTimeout(stallTimer);playbackState(false);advance(true)});
 onAudio('play',()=>{if(playRequested)watchProgress(sourceEpoch)});onAudio('pause',()=>{clearTimeout(stallTimer);playbackState(false)});
-onAudio('waiting',()=>notice('Buffering…'));onAudio('playing',()=>{playbackState(true);watchProgress(sourceEpoch);recordLocalPlay();notice(active?.file?'Playing local music':'Playing online preview');if(active?.file&&collections.recent?.[0]!==active.id&&!collectionBusy)commitCollections({...collections,recent:recentTrack(collections.recent||[],active.id)});});onAudio('error',()=>{if(!audio.getAttribute('src')||recovering)return;if(active?.file&&preparedEpoch===sourceEpoch){if(recoveryEpoch!==sourceEpoch)recoverAudio(sourceEpoch,audio.error);else playbackFailed(Error('Audio remains incompatible. Original file retained.'))}else if(!active?.file)playbackFailed(Error('Stream could not be delivered.'))});
+onAudio('waiting',()=>notice('Buffering…'));onAudio('playing',()=>{playbackState(true);watchProgress(sourceEpoch);recordLocalPlay();notice(active?.file?'Playing local music':'Playing online preview');if(active?.file&&collections.recent?.[0]!==active.id&&!collectionBusy)commitCollections({...collections,recent:recentTrack(collections.recent||[],active.id)});});onAudio('error',()=>{if(!audio.getAttribute('src')||recovering)return;if(active?.file&&preparedEpoch===sourceEpoch){if(recoveryEpoch!==sourceEpoch)recoverAudio(sourceEpoch,audio.error);else playbackFailed(Error('Audio remains incompatible. Original file retained.'))}else if(active&&!active.file)retryStream('Stream could not be delivered. Tap Play to retry.')});
 function progress(){saveResume();document.body.classList.toggle('audio-playing',!audio.paused&&!audio.ended);const dur=Number.isFinite(audio.duration)?audio.duration:0;$('duration').textContent=formatTime(dur);$('elapsed').textContent=formatTime(audio.currentTime);$('seek').max=String(dur);$('seek').value=String(audio.currentTime||0);$('seek').disabled=!dur;$('mini-fill').style.width=dur?(audio.currentTime/dur*100)+'%':'0%';syncFull()}
 for(const e of ['timeupdate','durationchange','loadedmetadata','emptied'])onAudio(e,progress);for(const e of ['pause','seeked','playing'])onAudio(e,()=>saveResume(true));
 $('seek').oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number($('seek').value)};
 $('volume').oninput=()=>{audio.volume=Number($('volume').value);audio.muted=false;mutedPreference=false};$('mute').onclick=()=>{audio.muted=!audio.muted;mutedPreference=audio.muted;$('mute').setAttribute('aria-label',audio.muted?'Unmute':'Mute');$('mute').classList.toggle('is-muted',audio.muted)};
 
-async function importFiles(selected){if(libraryBusy)return;libraryBusy=true;setLibraryBusy();let count=0,unsaved=0,duplicates=0,failed=0;try{for(const file of selected){if(!file.type.startsWith('audio/')&&!audioName(file.name))continue;try{const key=file.name+'|'+file.size+'|'+file.lastModified;if(file.size>250*1024*1024){failed++;vaultError='Files over 250 MB are not supported in this version.';continue}const blob=await normalizeAudio(await durableFile(file),file.name),hash=await contentKey(blob);const existing=local.find(i=>i.hash===hash||i.key===key);if(existing){duplicates++;if(db){try{const repaired={...existing,file:blob,hash};await saveVerifiedTrack(db,repaired);Object.assign(existing,repaired);savedIds.add(existing.id)}catch{unsaved++}}else{existing.file=blob;existing.hash=hash}continue}const item={id:crypto.randomUUID(),key,hash,addedAt:Math.max(Date.now(),(local.reduce((max,t)=>Math.max(max,t.addedAt||0),0))+1),file:blob,...await readMetadata(file)};local.push(item);count++;if(db){try{await saveVerifiedTrack(db,item);savedIds.add(item.id)}catch{unsaved++}}else unsaved++;}catch{failed++}}vaultError=unsaved?'Some audio files could not be saved. Keep the original files and retry.':failed?'Some files could not be imported.':'';renderLocal();notice(count+' added, '+duplicates+' duplicates, '+unsaved+' session only, '+failed+' failed.');if(count)location.hash='library';refreshStorage()}finally{libraryBusy=false;setLibraryBusy()}};
-$('files').onchange=()=>{const selected=Array.from($('files').files);$('files').value='';importFiles(selected)};
-$('library-add').onclick=()=>{$('add-folder').hidden=!('webkitdirectory' in $('folder-input'));$('add-dialog').showModal()};
+async function importFiles(files,{onProgress,showLibrary=true,quiet=false}={}){
+  if(libraryBusy)return;
+  libraryBusy=true;
+  setLibraryBusy();
+  const result={added:0,duplicates:0,unsaved:0,failed:0,tracks:[]};
+  let addedAt=local.reduce((max,track)=>Math.max(max,track.addedAt||0),0);
+  const hashes=new Map(local.filter(t=>t.hash).map(t=>[t.hash,t]));
+  const legacyKeys=new Map(local.filter(t=>!t.hash).map(t=>[t.key,t]));
+  try{
+    for(const [index,file] of files.entries()){
+      onProgress?.(index+1,files.length);
+      if(!file.type.startsWith('audio/')&&!audioName(file.name))continue;
+      try{
+        if(file.size>MAX_SCAN_FILE_BYTES)throw Error('Audio exceeds the 250 MB limit');
+        const key=file.name+'|'+file.size+'|'+file.lastModified;
+        const blob=await normalizeAudio(await durableFile(file),file.name);
+        const hash=await contentKey(blob);
+        let existing=hashes.get(hash);
+        const legacy=legacyKeys.get(key);
+        if(!existing&&legacy){
+          try{if(await contentKey(legacy.file)===hash)existing=legacy;}catch{existing=legacy;}
+        }
+        if(existing){
+          result.duplicates++;
+          const repair={...existing,file:blob,hash};
+          if(db&&!await audioBytesMatch(existing,hash)){
+            try{await saveVerifiedTrack(db,repair);savedIds.add(existing.id)}catch{result.unsaved++}
+          }
+          Object.assign(existing,repair);
+          hashes.set(hash,existing);
+          legacyKeys.delete(key);
+          result.tracks.push(existing);
+          continue;
+        }
+        addedAt=Math.max(Date.now(),addedAt+1);
+        const item={id:crypto.randomUUID(),key,hash,addedAt,file:blob,...await readMetadata(file)};
+        local.push(item);
+        hashes.set(hash,item);
+        result.added++;
+        result.tracks.push(item);
+        try{
+          if(!db)throw Error('Local storage unavailable');
+          await saveVerifiedTrack(db,item);
+          savedIds.add(item.id);
+        }catch{result.unsaved++}
+      }catch{result.failed++}
+    }
+    vaultError=result.unsaved?'Some audio files could not be saved. Keep the original files and retry.':result.failed?'Some files could not be imported.':'';
+    renderLocal();
+    if(!quiet)notice(importSummary(result));
+    if(result.added&&showLibrary)location.hash='library';
+    refreshStorage();
+    return result;
+  }finally{
+    libraryBusy=false;
+    setLibraryBusy();
+  }
+}
+
+async function audioBytesMatch(track,hash){
+  if(!savedIds.has(track.id))return false;
+  try{return await contentKey((await getTrack(db,track.id))?.file)===hash}catch{return false}
+}
+
+const cloud=musicCloud(config);
+const pendingCloud=new Map();
+const syncedCloud=new Set();
+let cloudBusy=false;
+
+function cloudStatus(message){
+  $('cloud-status').textContent=message;
+  $('cloud-sign-in').hidden=!cloud||cloud.signedIn;
+  $('cloud-actions').hidden=!cloud?.signedIn;
+  $('cloud-sync').disabled=cloudBusy;
+  $('cloud-sign-out').disabled=cloudBusy;
+}
+
+function queueCloudUploads(tracks){
+  if(!cloud?.signedIn)return;
+  for(const track of tracks){
+    if(!syncedCloud.has(track.hash))pendingCloud.set(track.hash,track);
+  }
+  syncCloud();
+}
+
+async function syncCloud({download=false}={}){
+  if(!cloud?.signedIn||cloudBusy)return;
+  cloudBusy=true;
+  cloudStatus('Syncing private music…');
+  let failed=0;
+  let added=0;
+  try{
+    if(download){
+      const known=new Set(local.map(track=>track.hash));
+      for await(const item of cloud.tracks()){
+        syncedCloud.add(item.name);
+        if(known.has(item.name))continue;
+        try{
+          const file=await cloud.download(item);
+          if(await contentKey(file)!==item.name)throw Error('Downloaded audio did not pass verification.');
+          const result=await importFiles([file],{showLibrary:false,quiet:true});
+          if(!result||result.failed||result.unsaved)failed++;
+          added+=result?.added||0;
+        }catch{failed++}
+      }
+    }
+    for(const [hash,track] of pendingCloud){
+      try{
+        if(!syncedCloud.has(hash))await cloud.upload(track);
+        syncedCloud.add(hash);
+        pendingCloud.delete(hash);
+      }catch{failed++}
+    }
+    cloudStatus(failed?failed+' songs could not sync. Choose Sync music to retry.':added?added+' songs restored from your private library.':'Private library synced.');
+  }catch(error){
+    cloudStatus(error.message);
+  }finally{
+    cloudBusy=false;
+    $('cloud-sync').disabled=false;
+    $('cloud-sign-out').disabled=false;
+  }
+}
+
+$('cloud-sign-in').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const submit=form.querySelector('button');
+  submit.disabled=true;
+  try{
+    await cloud.signIn($('cloud-email').value,$('cloud-password').value);
+    await syncCloud({download:true});
+  }catch{
+    cloudStatus('Could not sign in to cloud music. Check your account and password.');
+  }finally{
+    $('cloud-password').value='';
+    submit.disabled=false;
+  }
+};
+$('cloud-sync').onclick=()=>syncCloud({download:true});
+$('cloud-sign-out').onclick=()=>{
+  cloud.signOut();
+  pendingCloud.clear();
+  syncedCloud.clear();
+  cloudStatus('Signed out. Songs saved on this device are still available.');
+};
+window.addEventListener('online',()=>{if(pendingCloud.size)syncCloud()});
+cloudStatus(cloud?'Sign in to sync music across your devices.':'Cloud music is unavailable on this deployment.');
+
+function importSummary(result){
+  return result.added+' added, '+result.duplicates+' duplicates, '+result.unsaved+' session only, '+result.failed+' failed.';
+}
+
+$('files').onchange=async()=>{
+  const files=Array.from($('files').files);
+  $('files').value='';
+  const result=await importFiles(files);
+  if(result)queueCloudUploads(result.tracks);
+};
+$('library-add').onclick=()=>{
+  $('add-folder').hidden=!('webkitdirectory' in $('folder-input'));
+  $('add-dialog').showModal();
+};
 $('add-files').onclick=()=>{$('add-dialog').close();$('files').click()};
 $('add-folder').onclick=()=>{$('add-dialog').close();$('folder-input').click()};
 $('add-cancel').onclick=()=>$('add-dialog').close();
 $('scan-cancel').onclick=()=>$('scan-dialog').close();
-$('folder-input').onchange=async()=>{const files=Array.from($('folder-input').files);$('folder-input').value='';if(libraryBusy)return;const candidates=audioCandidates(files);if(!candidates.length){notice('No audio files found in that folder.');return}notice('Reading tags from '+candidates.length+' songs…');openScanReview(await tagCandidates(candidates))};
-let scanCandidates=[];
-function scanKey(file){return file.name+'|'+file.size+'|'+file.lastModified}
-function openScanReview(tagged){scanCandidates=tagged;const known=new Set(local.map(t=>t.key));const root=$('scan-list');root.replaceChildren();tagged.forEach((c,index)=>{const exists=known.has(scanKey(c.file));const row=document.createElement('label');row.className='scan-row';const box=document.createElement('input');box.type='checkbox';box.dataset.index=String(index);box.checked=!c.tooLarge&&!exists;box.disabled=c.tooLarge||exists;const text=document.createElement('span');const title=document.createElement('strong');title.textContent=c.title;const sub=document.createElement('small');sub.textContent=[c.artist,c.genre,c.year].filter(v=>v&&!/^Unknown /.test(v)).join(' · ')||c.path;const note=document.createElement('small');note.className='muted';note.textContent=c.tooLarge?'Over 250 MB, not supported':exists?'Already in your library':'';text.append(title,sub,note);row.append(box,text);root.append(row)});$('scan-status').textContent=tagged.length+(tagged.length===1?' song':' songs')+' found. Tick the ones to add.';$('scan-dialog').showModal()}
-$('scan-add').onclick=()=>{const chosen=[...document.querySelectorAll('#scan-list input[type=checkbox]')].filter(b=>b.checked).map(b=>scanCandidates[Number(b.dataset.index)].file);$('scan-dialog').close();if(chosen.length)importFiles(chosen);else notice('No songs selected.')};
+$('scan-dialog').addEventListener('cancel',event=>{
+  if(libraryBusy)event.preventDefault();
+});
+$('folder-input').onchange=async()=>{
+  const files=Array.from($('folder-input').files);
+  $('folder-input').value='';
+  if(libraryBusy||!files.length)return;
+
+  const radar=$('scan-radar');
+  $('scan-heading').textContent='Scanning for music';
+  $('scan-status').textContent='Checking the selected folder and its subfolders.';
+  $('scan-cancel').hidden=true;
+  radar.hidden=false;
+  $('scan-dialog').showModal();
+
+  try{
+    // Let the dialog paint before enumerating and hashing audio.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const candidates=audioCandidates(files).map(candidate=>candidate.file);
+    const result=await importFiles(candidates,{onProgress:(index,total)=>{
+      $('scan-status').textContent='Checking song '+index+' of '+total+'…';
+    }});
+    const heading=candidates.length?'Scan complete':'No music found';
+    $('scan-heading').textContent=heading;
+    $('scan-status').textContent=result?importSummary(result):'Another import is in progress.';
+    if(result)queueCloudUploads(result.tracks);
+  }catch{
+    $('scan-heading').textContent='Scan interrupted';
+    $('scan-status').textContent='Choose the folder again to retry.';
+  }finally{
+    radar.hidden=true;
+    $('scan-cancel').hidden=false;
+    if($('scan-dialog').open)$('scan-cancel').focus();
+  }
+};
 
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('install-app').hidden=false});
