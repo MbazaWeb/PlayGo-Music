@@ -41,3 +41,32 @@ test('desktop homepage screenshot with local collections',async({page})=>{
  await page.screenshot({path:test.info().outputPath('home-1366.png')});
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+test('home playback shortcuts reuse the library, favourites and queue',async({page})=>{
+  const shuffle=page.locator('#home-shuffle');
+  const favourites=page.locator('#home-play-favourites');
+  await expect(shuffle).toBeDisabled();
+  await expect(favourites).toBeDisabled();
+  await page.locator('#files').setInputFiles([wav('Glass tone.wav')]);
+  await expect(page.locator('#library')).toBeVisible();
+  await page.locator('[data-nav=home]').click();
+  await expect(shuffle).toBeEnabled();
+  await shuffle.click();
+  await expect(page.locator('#track-title')).toHaveText('Glass tone');
+  await expect(page.locator('#home-queue-count')).toHaveText('1');
+
+  await page.locator('#expand-player').click();
+  await page.locator('#np-favorite').click();
+  await page.locator('#np-close').click();
+  await expect(favourites).toBeEnabled();
+  await expect(page.locator('#dock-favourite')).toHaveAttribute('aria-pressed','true');
+  await favourites.click();
+  await page.locator('.home-shortcuts a[href="#queue"]').click();
+  await expect(page.locator('#queue-count')).toHaveText('1 track in queue');
+});
+
+test('keyboard search shortcut opens search with the query focused',async({page})=>{
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#search')).toBeVisible();
+  await expect(page.locator('#query')).toBeFocused();
+});
