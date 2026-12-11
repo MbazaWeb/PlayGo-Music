@@ -190,3 +190,27 @@ nav a.active, .top-actions a, .desktop-search {
   border-color: var(--pg-accent);
   color: var(--pg-accent);
 }
+
+#scan-dialog { text-align: center; }
+.scan-radar {
+  width: 108px;
+  aspect-ratio: 1;
+  margin: 18px auto;
+  overflow: hidden;
+  border: 1px solid var(--pg-accent);
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 15px, var(--glass-edge) 16px 17px);
+}
+.scan-radar::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: conic-gradient(transparent 65%, var(--glass-blue), var(--pg-accent));
+  animation: scan-sweep 1.8s linear infinite;
+}
+@keyframes scan-sweep { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .scan-radar::before { animation: none; }
+}
+#np-playback-status { margin: 4px 0; }
+#np-playback-status:empty { display: none; }
