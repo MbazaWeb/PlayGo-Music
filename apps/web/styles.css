@@ -118,3 +118,15 @@ nav a .icon{color:var(--pg-muted)}nav a.active .icon{color:var(--pg-accent)}
 /* Batch C: playlist track order. */
 .playlist-action{min-height:36px;padding:6px 10px;font-size:13px}
 .playlist-action:disabled{opacity:.4;cursor:not-allowed}
+
+/* Batch F: add music, folder scan review, sort and install. */
+#add-dialog{width:min(92vw,420px)}
+#add-dialog button{display:block;width:100%;margin:8px 0}
+#scan-dialog{width:min(94vw,640px);max-height:88dvh;overflow:auto}
+#scan-list{display:grid;gap:4px;margin:12px 0}
+.scan-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px;border-bottom:1px solid #ffffff12;cursor:pointer}
+.scan-row input{margin-top:4px}
+.scan-row span{display:grid;gap:2px;min-width:0}
+.scan-row small{color:#9aa6b2}
+#install-app{min-height:36px;font-size:13px}
+.offline-banner{margin:0 0 12px;padding:8px 12px;border-radius:8px;background:#2a2210;color:#f5d27a;font-size:13px}

@@ -26,7 +26,8 @@ test('service worker controls the page and the shell works offline',async({page,
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#home')).toBeVisible();
-  await expect(page.locator('#notice')).toContainText('You are offline');
+  await expect(page.locator('#offline-banner')).toBeVisible();
+  await expect(page.locator('#offline-banner')).toContainText('You are offline');
   await context.setOffline(false);
   await expect(page.locator('#notice')).toHaveText('Back online.');
 });

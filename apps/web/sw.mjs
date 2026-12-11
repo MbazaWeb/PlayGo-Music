@@ -5,7 +5,7 @@ const SHELL=[
   './','./index.html','./styles.css','./app.mjs','./config.mjs','./manifest.webmanifest',
   './icons/icon-192.png','./icons/icon-512.png',
   '../../packages/player/audio-engine.mjs','../../packages/player/library.mjs','../../packages/player/metadata.mjs',
-  '../../packages/player/queue.mjs','../../packages/player/vault.mjs',
+  '../../packages/player/queue.mjs','../../packages/player/vault.mjs','../../packages/player/sort.mjs','../../packages/player/scanner.mjs',
   '../../packages/audio-recognition/browser.mjs','../../packages/audio-recognition/fingerprint.mjs'
 ];
 const shellUrls=new Set(SHELL.map(path=>new URL(path,self.location).href));

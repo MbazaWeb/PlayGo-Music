@@ -40,6 +40,17 @@ test('every precached URL in the service worker exists in the build',()=>{
   for(const entry of entries)assert.ok(existsSync(resolve(out,'apps/web',entry)),`missing ${entry}`);
 });
 
+test('every module the app imports is precached for offline use',()=>{
+  const sw=readFileSync(join(out,'apps/web/sw.mjs'),'utf8');
+  const shell=new Set([...sw.match(/const SHELL=\[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m=>resolve(out,'apps/web',m[1])));
+  const app=readFileSync(join(out,'apps/web/app.mjs'),'utf8');
+  const deps=[...app.matchAll(/from\s+'(\.[^']+)'/g)].map(m=>resolve(out,'apps/web',m[1]));
+  assert.ok(deps.length>=5);
+  for(const dep of deps)assert.ok(shell.has(dep),`not precached for offline: ${dep}`);
+  for(const dep of deps)for(const [, spec] of readFileSync(dep,'utf8').matchAll(/from\s+'(\.[^']+)'/g))
+    assert.ok(shell.has(resolve(dirname(dep),spec)),`not precached for offline: ${spec} (imported by ${dep})`);
+});
+
 test('vercel config builds the repo root into dist and redirects to the app',()=>{
   const cfg=JSON.parse(readFileSync(join(root,'vercel.json'),'utf8'));
   assert.equal(cfg.outputDirectory,'dist');
