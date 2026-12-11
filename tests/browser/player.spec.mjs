@@ -11,3 +11,27 @@ test('actual playback, pause, seek and navigation',async({page})=>{await play(pa
 test('audio processing, real spectrum, speed and preferences',async({page})=>{await play(page);await openStudio(page);await page.locator('#audio-enable').click();await expect(page.locator('#audio-status')).toContainText('connected');await expect(page.locator('#eq-bands input')).toHaveCount(10);await page.locator('#eq-preset').selectOption('Bass');await expect(page.locator('#eq-bands input').first()).toHaveValue('5');await expect.poll(()=>page.locator('#audio-spectrum').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0))).toBe(true);await page.locator('#audio-speed').fill('1.5');await expect.poll(()=>page.locator('#audio').evaluate(a=>a.playbackRate)).toBe(1.5);await page.locator('#sleep-minutes').selectOption('5');await expect(page.locator('#sleep-status')).toContainText('Pauses in');await page.locator('#sleep-minutes').selectOption('0');await page.locator('#audio-close').click();await page.reload();await expect(page.locator('#library-add')).toBeEnabled();await openStudio(page);await expect(page.locator('#audio-speed')).toHaveValue('1.5')});
 test('favourite, playlist and local library persistence',async({page})=>{await play(page);await page.locator('#expand-player').click();await page.locator('#np-favorite').click();await expect(page.locator('#np-favorite')).toHaveAttribute('aria-pressed','true');await page.locator('#np-close').click();await page.locator('#new-playlist').click();await page.locator('#playlist-name').fill('Test playlist');await page.locator('#playlist-form button[type=submit]').click();await expect(page.locator('#playlists-list')).toContainText('Test playlist');await page.locator('#library-local').getByRole('button',{name:'Options for Test tone A'}).click();await page.locator('#collection-choices').getByRole('button',{name:'Add to Test playlist',exact:true}).click();await expect(page.locator('#collection-choices')).toContainText('Remove from Test playlist');await page.locator('#collection-close').click();await page.reload();await expect(page.locator('#library-local .track')).toHaveCount(2);await expect(page.locator('#favorites-list')).toContainText('Test tone A');await expect(page.locator('#playlists-list')).toContainText('Test tone A')});
 test('lyrics and responsive player',async({page})=>{await play(page);await page.locator('#expand-player').click();await expect(page.locator('#now-dialog')).toBeVisible();await page.locator('#lyrics-file').setInputFiles({name:'fixture.lrc',mimeType:'text/plain',buffer:Buffer.from('[00:00.00]First line\\n[00:05.00]Second line'.replaceAll('\\n','\n'))});await expect(page.locator('#lyrics-status')).toHaveText('Synchronized lyrics');await page.locator('#np-seek').fill('6');await expect(page.locator('#lyrics-text .current-lyric')).toHaveText('Second line');await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)});
+
+test('live lyrics follow the media clock when seeking and leave untimed text unhighlighted',async({page})=>{
+  await play(page);
+  await page.locator('#expand-player').click();
+  await page.locator('#np-play').click();
+  const input=page.locator('#lyrics-file');
+  const active=page.locator('#lyrics-text .current-lyric');
+  await input.setInputFiles({name:'timed.lrc',mimeType:'text/plain',buffer:Buffer.from('[offset:+250]\n[00:04.250]First\n[00:05.250]\n[00:06.250]Last')});
+  await expect(page.locator('#lyrics-status')).toHaveText('Synchronized lyrics');
+  const seek=async time=>page.locator('#audio').evaluate((audio,position)=>{audio.currentTime=position},time);
+  await seek(3.99);
+  await expect(active).toHaveCount(0);
+  await seek(4);
+  await expect(active).toHaveText('First');
+  await seek(5);
+  await expect(active).toHaveCount(0);
+  await seek(6);
+  await expect(active).toHaveText('Last');
+  await seek(4);
+  await expect(active).toHaveText('First');
+  await input.setInputFiles({name:'untimed.txt',mimeType:'text/plain',buffer:Buffer.from('Untimed words')});
+  await expect(page.locator('#lyrics-text')).toHaveText('Untimed words');
+  await expect(active).toHaveCount(0);
+});
