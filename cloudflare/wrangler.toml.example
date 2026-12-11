@@ -1,0 +1,16 @@
+name = "playgo-media-dev"
+main = "src/index.mjs"
+compatibility_date = "2026-12-10"
+workers_dev = false
+[vars]
+ALLOWED_ORIGINS = "http://localhost:3000"
+[[r2_buckets]]
+binding = "STREAMS"
+bucket_name = "playgo-streams-dev"
+[[d1_databases]]
+binding = "RECOGNITION"
+database_name = "playgo-recognition-dev"
+database_id = "REPLACE_WITH_CREATED_D1_ID"
+migrations_dir = "d1/migrations"
+# Secrets: MEDIA_SIGNING_SECRET, INDEX_ADMIN_SECRET, ENTITLEMENT_API_SECRET
+# ENTITLEMENT_API_URL must point to a trusted backend authorization endpoint.

@@ -68,3 +68,17 @@ Documentation baseline v1 draft. No application code, deployed infrastructure, a
 
 ## Start here
 Read the business definition, decision register, software requirements and implementation master plan. Resolve open decisions before implementation. Database SQL migrations, executable API contracts, design files and passing tests remain implementation deliverables. No placeholder functionality or fabricated metrics, payments or provider statuses.
+
+## Deploy to Vercel
+
+The web app is static. It is built into `dist/` by `npm run build`, which copies `apps/web` and the `packages/player` and `packages/audio-recognition` modules into the same layout the app imports from.
+
+Create the Vercel project from the repository root, not from `apps/web`. Setting Root Directory to `apps/web` breaks the imports.
+
+- Framework preset: Other
+- Root Directory: repository root (leave blank)
+- Build command: `npm run build` (set in `vercel.json`)
+- Output directory: `dist` (set in `vercel.json`)
+- Install: the default `npm install` runs; the only dev dependency is `@playwright/test`, used by tests
+
+The app is then served at `/` (redirected to `/apps/web/`). Check the build locally with `npm run build` and `npm test`.

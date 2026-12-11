@@ -1,0 +1,11 @@
+import {identifyFile,identifyClip,recordClip} from '../../../packages/audio-recognition/browser.mjs';
+const $=id=>document.getElementById(id),player=$('player'),status=$('status');let files=[],current=-1,url=null;
+function play(i){if(i<0||i>=files.length)return;player.pause();if(url)URL.revokeObjectURL(url);current=i;url=URL.createObjectURL(files[i]);player.src=url;$('title').textContent=files[i].name;$('identify').disabled=false;player.play().catch(()=>{status.textContent='Press Play to start.'})}
+$('files').addEventListener('change',()=>{files=Array.from($('files').files);player.pause();if(url)URL.revokeObjectURL(url);url=null;player.removeAttribute('src');player.load();current=-1;$('identify').disabled=true;$('title').textContent='No track selected';$('list').replaceChildren();files.forEach((f,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.className='track';b.textContent=f.name;b.onclick=()=>play(i);li.append(b);$('list').append(li)});});
+player.addEventListener('ended',()=>{if(current+1<files.length)play(current+1)});
+function endpoint(){const u=new URL($('endpoint').value,location.href);if(!$('endpoint').value||!(u.protocol==='https:'||u.hostname==='localhost'))throw Error('Configure a trusted HTTPS recognition endpoint');return u.href;}
+function show(r){if(r.status==='matched'||r.status==='candidate'){status.textContent=(r.status==='candidate'?'Possible match: ':'Match: ')+r.track.title+' — '+r.track.artist;}else status.textContent='No match in the indexed PlayGo AI catalogue.'}
+let busy=false;async function action(fn){if(busy)return;busy=true;$('mic').disabled=true;$('identify').disabled=true;try{await fn()}catch(e){status.textContent=e.message||'Recognition unavailable'}finally{busy=false;$('mic').disabled=false;$('identify').disabled=current<0}}
+$('identify').onclick=()=>action(async()=>{const f=files[current],ep=endpoint();if(!f)return;status.textContent='Analyzing local file…';show(await identifyFile(f,ep))});
+$('mic').onclick=()=>action(async()=>{const ep=endpoint();player.pause();status.textContent='Requesting microphone permission… recording for 12 seconds if allowed.';const clip=await recordClip(12);status.textContent='Matching fingerprint…';show(await identifyClip(clip,ep))});
+window.addEventListener('pagehide',()=>{if(url)URL.revokeObjectURL(url)});

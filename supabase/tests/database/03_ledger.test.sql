@@ -1,0 +1,11 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select plan(5);
+insert into playgo_private.ledger_accounts(id,account_type,currency,code) values('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','expense','USD','test-expense'),('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','payable','USD','test-payable');
+select lives_ok($$select playgo_private.post_journal('test-1','test journal','[{"account_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","debit_minor":100},{"account_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","credit_minor":100}]')$$,'balanced journal');
+select lives_ok($$select playgo_private.post_journal('test-1','test journal','[{"account_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","credit_minor":100},{"account_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","debit_minor":100}]')$$,'retry idempotent');
+select is((select count(*) from playgo_private.ledger_transactions where idempotency_key='test-1'),1::bigint,'one transaction');
+select throws_ok($$select playgo_private.post_journal('test-2','bad journal','[{"account_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","debit_minor":100},{"account_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","credit_minor":99}]')$$,'23514','Unbalanced journal','unbalanced posting rejected');
+select throws_ok($$update playgo_private.ledger_entries set debit_minor=1$$,'55000','Immutable record','posted entries immutable');
+select * from finish();rollback;
