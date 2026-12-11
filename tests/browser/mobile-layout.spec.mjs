@@ -11,12 +11,14 @@ test('phone layout: no horizontal overflow and touch targets on every main page'
       const vw=document.documentElement.clientWidth;
       const scope=document.querySelector('section.page:not([hidden])');
       const shown=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&!el.closest('[hidden]')};
-      const overflow=[...scope.querySelectorAll('*')].filter(shown).filter(el=>el.getBoundingClientRect().right>vw+1).map(el=>el.tagName+'#'+el.id);
+      const overflow=[...scope.querySelectorAll('*')].filter(shown).filter(el=>!el.closest('.library-tabs')).filter(el=>el.getBoundingClientRect().right>vw+1).map(el=>el.tagName+'#'+el.id);
+      const tabStrip=document.querySelector('.library-tabs');const tabsFit=!tabStrip||!scope.contains(tabStrip)||tabStrip.getBoundingClientRect().right<=vw+1;
       const small=[...scope.querySelectorAll('button,a,select')].filter(shown).filter(el=>el.getBoundingClientRect().height<44&&el.textContent.trim()).map(el=>(el.id||el.textContent.trim().slice(0,20)));
-      return {overflow,small,scrollWide:document.documentElement.scrollWidth>vw};
+      return {overflow,small,scrollWide:document.documentElement.scrollWidth>vw,tabsFit};
     });
     expect(problems.overflow,route).toEqual([]);
     expect(problems.scrollWide,route).toBe(false);
+    expect(problems.tabsFit,route).toBe(true);
     expect(problems.small,route).toEqual([]);
   }
 });
