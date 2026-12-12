@@ -15,10 +15,7 @@ export const JWT_SECRET = 'test-secret-not-for-production';
 export async function boot() {
   const pglite = new PGlite();
   await pglite.exec(readFileSync(path.join(here, 'fixtures/stubs.sql'), 'utf8'));
-  for (const f of readdirSync(SCHEMA_DIR).filter((x) => /^\d+.*\.sql$/.test(x)).sort()) {
-    await pglite.exec(readFileSync(path.join(SCHEMA_DIR, f), 'utf8'));
-  }
-  // Migrations after the schema snapshot, in filename order.
+  // Load exactly what a database gets: the migrations folder, in filename order (includes the initial schema).
   const MIGRATIONS = path.resolve(here, '../../supabase/migrations');
   for (const f of readdirSync(MIGRATIONS).filter((x) => x.endsWith('.sql')).sort()) {
     await pglite.exec(readFileSync(path.join(MIGRATIONS, f), 'utf8'));
