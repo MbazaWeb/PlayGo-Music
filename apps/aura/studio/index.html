@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="playgo-api" content="http://localhost:8787/api/v1" />
+  <title>Aura Studio</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/studio-admin.css" />
+</head>
+<body class="studio-page">
+  <main class="panel-page">
+    <h1>Creator studio</h1>
+    <section class="card">
+      <h2>Sign in</h2>
+      <p class="muted">Paste an access token issued by your PlayGo account. It is kept in memory and cleared when you reload.</p>
+      <input id="token" type="password" autocomplete="off" placeholder="access token" />
+      <button id="useToken" type="button">Use token</button>
+      <div id="authState" class="state" hidden></div>
+    </section>
+
+    <section class="card" id="studioBody" aria-disabled="true">
+      <h2>Artist</h2>
+      <form id="artistForm">
+        <input name="name" placeholder="Artist name" required maxlength="120" />
+        <input name="slug" placeholder="slug-like-this" required pattern="[a-z0-9-]{3,80}" />
+        <input name="country" placeholder="Country (e.g. TZ)" pattern="[A-Z]{2}" />
+        <button type="submit">Create artist</button>
+      </form>
+      <div id="artistState" class="state" hidden></div>
+
+      <h2>Release</h2>
+      <form id="releaseForm">
+        <input name="artistId" placeholder="Artist ID" required />
+        <input name="title" placeholder="Release title" required maxlength="200" />
+        <select name="type"><option value="single">Single</option><option value="ep">EP</option><option value="album">Album</option></select>
+        <button type="submit">Create release</button>
+      </form>
+      <div id="releaseState" class="state" hidden></div>
+
+      <h2>Track</h2>
+      <form id="trackForm">
+        <input name="releaseId" placeholder="Release ID" required />
+        <input name="title" placeholder="Track title" required maxlength="200" />
+        <input name="position" type="number" min="1" value="1" required />
+        <input name="tool" placeholder="AI tool used, or 'none'" value="none" />
+        <button type="submit">Add track and declare rights</button>
+      </form>
+      <div id="trackState" class="state" hidden></div>
+
+      <h2>Submit for review</h2>
+      <form id="submitForm">
+        <input name="releaseId" placeholder="Release ID" required />
+        <button type="submit">Submit release</button>
+      </form>
+      <div id="submitState" class="state" hidden></div>
+    </section>
+  </main>
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>

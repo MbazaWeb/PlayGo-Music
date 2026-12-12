@@ -1,0 +1,18 @@
+{
+  "name": "playgo-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PlayGo API v1 slice (Aura frontend): studio, admin, catalogue, playback. Runs on the PlayGo PostgreSQL schema.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --no-warnings test/*.test.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.2"
+  }
+}

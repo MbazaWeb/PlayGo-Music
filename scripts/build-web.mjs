@@ -9,7 +9,7 @@ const notDeployed=/[\\/](local-music|test-results|playwright-report)([\\/]|$)|[\
 
 export function buildWeb(out=resolve(root,'dist')){
   rmSync(out,{recursive:true,force:true});
-  cpSync(resolve(root,'apps/web'),resolve(out,'apps/web'),{recursive:true,filter:src=>!notDeployed.test(src)});
+  for(const app of ['web','aura'])cpSync(resolve(root,'apps',app),resolve(out,'apps',app),{recursive:true,filter:src=>!notDeployed.test(src)});
   for(const pkg of ['player','audio-recognition'])cpSync(resolve(root,'packages',pkg),resolve(out,'packages',pkg),{recursive:true});
   return out;
 }

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="playgo-api" content="http://localhost:8787/api/v1" />
+  <title>Aura Admin</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/studio-admin.css" />
+</head>
+<body class="admin-page">
+  <main class="panel-page">
+    <h1>Review queue</h1>
+    <section class="card">
+      <h2>Sign in</h2>
+      <p class="muted">Admin access token. Admin rights are checked by the server against the database.</p>
+      <input id="token" type="password" autocomplete="off" placeholder="admin access token" />
+      <button id="useToken" type="button">Use token</button>
+      <div id="authState" class="state" hidden></div>
+    </section>
+
+    <section class="card" id="adminBody" aria-disabled="true">
+      <div class="row">
+        <select id="status">
+          <option value="submitted">Submitted</option>
+          <option value="approved">Approved</option>
+          <option value="live">Live</option>
+        </select>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+      <div id="queueState" class="state" hidden></div>
+      <table class="queue"><thead><tr><th>Title</th><th>Artist</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="queue"></tbody></table>
+    </section>
+
+    <section class="card" id="artistAdmin" aria-disabled="true">
+      <h2>Artist approval</h2>
+      <form id="artistForm" class="row">
+        <input name="artistId" placeholder="Artist ID" required />
+        <select name="status"><option value="active">Activate</option><option value="suspended">Suspend</option><option value="pending">Set pending</option></select>
+        <button type="submit">Apply</button>
+      </form>
+      <div id="artistState" class="state" hidden></div>
+    </section>
+
+    <section class="card" id="rightsAdmin" aria-disabled="true">
+      <h2>Rights declaration</h2>
+      <form id="rightsForm" class="row">
+        <input name="declarationId" placeholder="Declaration ID" required />
+        <select name="status"><option value="verified">Verify</option><option value="rejected">Reject</option></select>
+        <button type="submit">Apply</button>
+      </form>
+      <div id="rightsState" class="state" hidden></div>
+    </section>
+  </main>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

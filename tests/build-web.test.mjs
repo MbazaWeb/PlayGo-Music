@@ -16,6 +16,11 @@ test('built output contains the app, packages, service worker and icons',()=>{
     assert.ok(existsSync(join(out,f)),f);
 });
 
+test('built output contains the Aura app with its Studio and Admin pages',()=>{
+  for(const f of ['apps/aura/index.html','apps/aura/sw.js','apps/aura/manifest.webmanifest','apps/aura/js/api.js','apps/aura/studio/index.html','apps/aura/studio/studio.js','apps/aura/admin/index.html','apps/aura/admin/admin.js','apps/aura/css/studio-admin.css'])
+    assert.ok(existsSync(join(out,f)),f);
+});
+
 test('built output leaves out stray folders and test output',()=>{
   assert.equal(existsSync(join(out,'apps/web/local-music')),false);
   assert.equal(existsSync(join(out,'tests')),false);
@@ -57,4 +62,12 @@ test('vercel config builds the repo root into dist and redirects to the app',()=
   assert.equal(cfg.buildCommand,'npm run build');
   assert.deepEqual(cfg.redirects[0],{source:'/',destination:'/apps/web/',permanent:false});
   assert.ok(cfg.headers.some(h=>h.source==='/apps/web/sw.mjs'&&h.headers.some(x=>x.value==='no-cache')));
+});
+
+test('Studio and Admin pages import only files that ship in the build',()=>{
+  for(const page of ['apps/aura/studio/studio.js','apps/aura/admin/admin.js']){
+    const source=readFileSync(join(out,page),'utf8');
+    for(const [, spec] of source.matchAll(/from\s+'(\.[^']+)'/g))
+      assert.ok(existsSync(resolve(dirname(join(out,page)),spec)),`${page} imports missing ${spec}`);
+  }
 });
